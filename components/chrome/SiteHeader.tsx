@@ -12,10 +12,12 @@ import { useFavorites } from "@/hooks/useFavorites";
 const links = [
   { href: "/oferta", label: "Ofertat", match: "oferta" },
   { href: "/fletushka", label: "Fletushkat", match: "fletushka" },
+  { href: "/biznese", label: "Partnerët", match: "biznese" },
 ] as const;
 
-const PARTNERS_HREF = "/biznese";
-const PARTNERS_LABEL = "Partnerët";
+/** The 24/7 section is the highlighted pill (Partners used to be). */
+const OPEN_ALL_HOURS_HREF = "/24-7";
+const OPEN_ALL_HOURS_LABEL = "24/7";
 
 const iconHit =
   "inline-flex size-10 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -53,6 +55,9 @@ export function SiteHeader() {
         pathname.startsWith("/offers")
       );
     }
+    if (match === "biznese") {
+      return pathname === "/biznese" || pathname.startsWith("/biznese/");
+    }
     return (
       pathname === "/fletushka" ||
       pathname.startsWith("/fletushka/") ||
@@ -60,8 +65,8 @@ export function SiteHeader() {
     );
   }
 
-  const partnersActive =
-    pathname === PARTNERS_HREF || pathname.startsWith(`${PARTNERS_HREF}/`);
+  const openAllHoursActive =
+    pathname === OPEN_ALL_HOURS_HREF || pathname.startsWith(`${OPEN_ALL_HOURS_HREF}/`);
 
   return (
     <>
@@ -100,10 +105,10 @@ export function SiteHeader() {
               );
             })}
             <NavPill
-              href={PARTNERS_HREF}
-              label={PARTNERS_LABEL}
-              active={partnersActive}
-              pulse={!partnersActive}
+              href={OPEN_ALL_HOURS_HREF}
+              label={OPEN_ALL_HOURS_LABEL}
+              active={openAllHoursActive}
+              pulse={!openAllHoursActive}
               onNavigate={() => setOpen(false)}
             />
           </nav>
@@ -192,10 +197,10 @@ export function SiteHeader() {
               })}
               <span className="flex flex-wrap gap-3 pt-3">
                 <NavPill
-                  href={PARTNERS_HREF}
-                  label={PARTNERS_LABEL}
-                  active={partnersActive}
-                  pulse={!partnersActive}
+                  href={OPEN_ALL_HOURS_HREF}
+                  label={OPEN_ALL_HOURS_LABEL}
+                  active={openAllHoursActive}
+                  pulse={!openAllHoursActive}
                   onNavigate={() => setOpen(false)}
                 />
               </span>

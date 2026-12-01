@@ -10,6 +10,7 @@ import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Spinner } from "@/components/ui/Spinner";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
+import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { AdminBusinessCatalog } from "@/features/admin/AdminBusinessCatalog";
 import { MailResends } from "@/features/admin/MailResends";
 import { ManagerNote } from "@/features/biz/ManagerNote";
@@ -455,6 +456,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               });
             }}
           />
+          <OpeningHoursForm businessId={business.id} />
           {business.location_status === "pending" ? (
             <div className="grid gap-3 border-t border-line px-5 py-4">
               <p className={`m-0 ${micro}`}>Adresë në pritje</p>

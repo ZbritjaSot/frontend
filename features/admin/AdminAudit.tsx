@@ -32,6 +32,8 @@ const actionCopy: Record<AuditAction, string> = {
   exclusive_off: "Hoqi ekskluzivitetin",
   priority_on: "I dha prioritet biznesit",
   priority_off: "Hoqi prioritetin",
+  open_all_hours_on: "E bëri dyqanin 24/7",
+  open_all_hours_off: "Hoqi statusin 24/7",
   manager_assigned: "Caktoi menaxherin",
   manager_removed: "Hoqi menaxherin",
   newsletter_sent: "Dërgoi buletinin",

@@ -1,3 +1,4 @@
+import { ShopHours } from "@/features/public/ShopHours";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { shopLinks } from "@/features/business/links";
@@ -169,6 +170,7 @@ export default async function BusinessPage({
                   {folderTotal} {campaignWord(folderTotal)} · {offerTotal}{" "}
                   {offerWord(offerTotal)}
                 </p>
+                <ShopHours business={business} />
               </div>
               {hasLinks ? (
                 <div className="min-w-0 w-full sm:max-w-[14rem] lg:justify-self-end lg:pt-2">

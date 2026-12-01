@@ -191,6 +191,31 @@ export type PublicBusiness = {
   flyers?: PublicFolder[];
   /** Main shop first, then public branches. Shop page only. */
   locations?: CompanyShop[];
+  /** Hours are set to 24/7 for this location. */
+  is_open_24_7?: boolean;
+  /** Null when the shop has not entered its hours. Shop page and 24/7 list only. */
+  open_now?: boolean | null;
+  /** Weekly hours. Empty when not set or when the shop is 24/7. Shop page and 24/7 list only. */
+  opening_hours?: OpeningHoursDay[];
+};
+
+/** One weekday of a shop's hours (Kosovo time). `closes_at` at or before `opens_at` runs past midnight. */
+export type OpeningHoursDay = {
+  /** ISO weekday: 1 = Monday … 7 = Sunday. */
+  weekday: number;
+  is_closed: boolean;
+  /** `HH:MM`. */
+  opens_at: string | null;
+  /** `HH:MM`, or `24:00` for the end of the day. */
+  closes_at: string | null;
+};
+
+/** Hours as the dashboards edit them. */
+export type OpeningHours = {
+  business_id: string;
+  is_open_24_7: boolean;
+  open_now: boolean | null;
+  opening_hours: OpeningHoursDay[];
 };
 
 /** Public offer folder: one shop, one title, its products. */
@@ -306,6 +331,7 @@ export type CompanyShop = {
   logo_url?: string | null;
   subscribed?: boolean;
   pending_offers_count?: number;
+  is_open_24_7?: boolean;
 };
 
 export type ManagerPendingOffer = {

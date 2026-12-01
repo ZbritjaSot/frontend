@@ -13,6 +13,7 @@ import { ManagerNote } from "@/features/biz/ManagerNote";
 import { updateBizLinks } from "@/features/biz/api";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
+import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { BizGallery } from "@/features/gallery/BizGallery";
 import { LogoField } from "@/features/gallery/LogoField";
 import { deleteBizLogo, uploadBizLogo } from "@/features/gallery/api";
@@ -247,6 +248,7 @@ export function BizProfilePanel() {
               });
             }}
           />
+          <OpeningHoursForm businessId={null} />
         </>
       ) : null}
       {section === "abonimi" ? (

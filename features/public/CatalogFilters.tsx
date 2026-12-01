@@ -19,6 +19,8 @@ type CatalogFiltersProps = {
   city?: string;
   sort?: CatalogSort;
   cities?: string[];
+  /** Optional per-city counts, shown beside each option (e.g. the 24/7 directory). */
+  cityCounts?: Record<string, number>;
   showSort?: boolean;
 };
 
@@ -33,6 +35,7 @@ export function CatalogFilters({
   city,
   sort = "newest",
   cities = [],
+  cityCounts,
   showSort = true,
 }: CatalogFiltersProps) {
   const router = useRouter();
@@ -47,6 +50,7 @@ export function CatalogFilters({
         <CityMenu
           city={city}
           cities={cities}
+          counts={cityCounts}
           onChange={(next) => {
             router.push(
               browsePath(basePath, {
@@ -102,10 +106,12 @@ export function CatalogFilters({
 function CityMenu({
   city,
   cities,
+  counts,
   onChange,
 }: {
   city?: string;
   cities: string[];
+  counts?: Record<string, number>;
   onChange: (city: string | null) => void;
 }) {
   const labelId = useId();
@@ -116,8 +122,12 @@ function CityMenu({
   const optionsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const [open, setOpen] = useState(false);
   const options = [
-    { value: "", label: "Të gjitha" },
-    ...cities.map((name) => ({ value: name, label: name })),
+    {
+      value: "",
+      label: "Të gjitha",
+      count: counts ? Object.values(counts).reduce((sum, value) => sum + value, 0) : undefined,
+    },
+    ...cities.map((name) => ({ value: name, label: name, count: counts?.[name] })),
   ];
   const current = options.find((option) => option.value === (city ?? ""))?.label ?? "Të gjitha";
   const selectedIndex = Math.max(
@@ -231,6 +241,9 @@ function CityMenu({
                   onKeyDown={(event) => onOptionKeyDown(event, index)}
                 >
                   {option.label}
+                  {option.count != null ? (
+                    <span className="tabular-nums opacity-70">{option.count}</span>
+                  ) : null}
                 </button>
               </li>
             );
