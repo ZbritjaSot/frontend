@@ -7,6 +7,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { Band } from "@/features/public/Frame";
 import { kicker } from "@/features/public/tone";
 import type { ReactNode } from "react";
+import { BackButton } from "@/components/ui/BackButton";
 
 const group =
   "overflow-hidden rounded-2xl border border-line bg-elevated dark:border-white/10";
@@ -20,7 +21,8 @@ export function SettingsPanel() {
   return (
     <Band pad="page">
       <div className="max-w-xl">
-        <h1 className="m-0 text-title-1">
+        <BackButton fallbackHref="/" />
+        <h1 className="m-0 mt-4 text-title-1">
           Cilësimet
         </h1>
         <p className="mt-3 mb-0 text-base leading-relaxed text-muted">

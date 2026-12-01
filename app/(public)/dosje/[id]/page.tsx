@@ -17,6 +17,7 @@ import { formatDateShortSq } from "@/lib/format";
 import { publicPageMetadata } from "@/lib/metadata";
 import { SITE_NAME } from "@/lib/site";
 import type { PublicFolder } from "@/types";
+import { BackButton } from "@/components/ui/BackButton";
 
 type FolderPageProps = {
   params: Promise<{ id: string }>;
@@ -98,7 +99,8 @@ export default async function FolderPage({ params }: FolderPageProps) {
           </>
         ) : null}
         <Frame className="py-8 sm:py-12">
-          <div className="flex items-center justify-between gap-3">
+          <BackButton fallbackHref="/fletushka" tone="inverse" />
+          <div className="mt-2 flex items-center justify-between gap-3">
             <Breadcrumbs
               items={flyerCrumbs(folder)}
               tone="inverse"
