@@ -95,7 +95,7 @@ export function OfferCatalogueSkeleton() {
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="grid gap-2">
-            <Bone className="aspect-square rounded-2xl" />
+            <Bone className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
             <Bone className="h-3 w-1/2 rounded-full" />
             <Bone className="h-4 w-5/6" />
             <Bone className="h-4 w-2/5" />
@@ -217,7 +217,7 @@ export function OfferDetailSkeleton() {
       <Bone className="mt-10 h-6 w-48" />
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Bone key={index} className="aspect-square rounded-2xl" />
+          <Bone key={index} className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
         ))}
       </div>
     </div>
@@ -281,7 +281,7 @@ export function ShopDetailSkeleton() {
       <Bone className="mt-8 h-7 w-48" />
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Bone key={index} className="aspect-square rounded-2xl" />
+          <Bone key={index} className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
         ))}
       </div>
     </div>
@@ -303,7 +303,7 @@ export function FavoritesSkeleton() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="grid gap-2">
-              <Bone className="aspect-square rounded-2xl" />
+              <Bone className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
               <Bone className="h-4 w-3/4" />
             </div>
           ))}

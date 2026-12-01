@@ -157,7 +157,7 @@ html[data-theme="dark"] {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
   textarea,
   select {
-    font-size: 1rem;
+    font-size: 16px;
   }
 }
 
@@ -205,4 +205,69 @@ html[data-theme="dark"] {
 }
 [data-offer-error] {
   scroll-margin-top: 7rem;
+}
+
+/* Phone scale — mirrors the mobile app's ~20% scale-down (mobile/src, 2026-11-26):
+   layout x0.8, type x0.85 with an 11px floor, 44px tap floor, hairlines/borders untouched.
+   Everything in Tailwind is rem-based, so shrinking the root scales spacing, widths and
+   image boxes together. Media queries use the initial 16px, so sm:/md:/lg: breakpoints
+   do not shift. Matches Tailwind's `max-md:` (width < 48rem); desktop is untouched. */
+@media (width < 48rem) {
+  html {
+    font-size: 80%;
+  }
+
+  /* Type is x0.85 of the 16px design (not x0.8), floored at 11px. Values are in rem of
+     the 12.8px root: 11px = 0.859rem, 11.9px = 0.93rem, 13.6px = 1.0625rem. */
+  :root {
+    --text-xs: 0.859rem;
+    --text-sm: 0.93rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.195rem;
+  }
+
+  /* The display/title/kicker tokens are `@theme inline`, so Tailwind bakes their values into
+     the utilities; override the utilities, not the variables. */
+  .text-kicker {
+    font-size: 0.859rem;
+  }
+  .text-display {
+    font-size: clamp(2.391rem, 1.753rem + 2.125vw, 3.719rem);
+  }
+  .text-title-1 {
+    font-size: clamp(1.859rem, 1.434rem + 0.85vw, 2.391rem);
+  }
+  .text-title-2 {
+    font-size: clamp(1.594rem, 1.195rem + 0.797vw, 1.992rem);
+  }
+
+  /* Arbitrary sub-11px sizes (text-[10px], text-[0.65rem] …) would fall under the floor. */
+  [class*="text-[10px]"],
+  [class*="text-[8px]"],
+  [class*="text-[0.65rem]"],
+  [class*="text-[0.68rem]"],
+  [class*="text-[0.7rem]"],
+  [class*="text-[0.78rem]"],
+  [class*="text-[0.6875rem]"] {
+    font-size: 11px;
+  }
+
+  /* 44px tap floor for controls that were 44px or taller before the root shrank. */
+  .h-11,
+  .h-12,
+  .h-14,
+  .min-h-11,
+  .min-h-12,
+  .min-h-14 {
+    min-height: 44px;
+  }
+  .size-11,
+  .size-12,
+  .size-14,
+  .w-11,
+  .w-12,
+  .w-14 {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
