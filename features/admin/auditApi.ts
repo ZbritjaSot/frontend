@@ -19,6 +19,8 @@ export type AuditAction =
   | "exclusive_off"
   | "priority_on"
   | "priority_off"
+  | "open_all_hours_on"
+  | "open_all_hours_off"
   | "manager_assigned"
   | "manager_removed"
   | "newsletter_sent"
@@ -30,7 +32,9 @@ export type AuditAction =
   | "placement_ordered"
   | "category_renamed"
   | "city_renamed"
-  | "section_titles";
+  | "section_titles"
+  | "price_reports_resolved"
+  | "price_reports_dismissed";
 
 export type AuditLog = {
   id: string;

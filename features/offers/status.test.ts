@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  canDeleteOffer,
   canEditOffer,
+  canHideOffer,
   canSubmitOffer,
 } from "@/features/offers/status";
 import type { OfferStatus } from "@/types";
@@ -22,9 +22,9 @@ describe("offer status rules", () => {
     }
   });
 
-  it("allows deletion until the folder has expired", () => {
-    for (const status of statuses) {
-      expect(canDeleteOffer(status)).toBe(status !== "expired");
-    }
+  it("lets a business hide anything not already hidden — there is no business delete", () => {
+    expect(canHideOffer({ hidden_at: null })).toBe(true);
+    expect(canHideOffer({})).toBe(true);
+    expect(canHideOffer({ hidden_at: "2026-12-01T12:00:00Z" })).toBe(false);
   });
 });

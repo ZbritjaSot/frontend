@@ -4,6 +4,7 @@ import { PRIVACY_LEGAL_LAST_UPDATED, legalUpdatedText } from "@/features/public/
 import { kicker } from "@/features/public/tone";
 import { publicPageMetadata } from "@/lib/metadata";
 import { SITE_EMAIL } from "@/lib/site";
+import { BackButton } from "@/components/ui/BackButton";
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Privatësia",
@@ -61,7 +62,8 @@ export default function PrivacyPage() {
   return (
     <Band pad="page">
       <div className="max-w-prose">
-        <p className={kicker}>ZbritjaSot</p>
+        <BackButton fallbackHref="/" />
+        <p className={`${kicker} mt-4`}>ZbritjaSot</p>
         <h1 className="m-0 mt-2 text-title-1">Privatësia</h1>
         {updated ? <p className="mt-3 mb-0 text-sm text-muted">{updated}</p> : null}
         <p className="mt-4 mb-0 text-base leading-7 text-ink/85">

@@ -1,8 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Band } from "@/features/public/Frame";
-import { inquiryBack } from "@/features/public/inquiry/styles";
 import { kicker } from "@/features/public/tone";
+import { BackButton } from "@/components/ui/BackButton";
 
 export function InquiryPage({
   eyebrow = "Cilësimet",
@@ -21,9 +20,7 @@ export function InquiryPage({
   return (
     <Band pad="page">
       <div className="max-w-2xl">
-        <Link href="/cilesimet" className={inquiryBack}>
-          ← Cilësimet
-        </Link>
+        <BackButton fallbackHref="/cilesimet" />
         <p className={`${kicker} mt-8`}>{eyebrow}</p>
         <h1 className="m-0 mt-2 text-title-1">{title}</h1>
         <div className="mt-4 max-w-xl text-base leading-relaxed text-muted [&_p]:m-0 [&_p+p]:mt-3">

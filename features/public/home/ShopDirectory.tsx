@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { campaignWord, locationLabel } from "@/features/public/compose";
+import { campaignWord, locationLabel, offerWord } from "@/features/public/compose";
 import { Frame, SeeAll, SectionHeading } from "@/features/public/Frame";
 import { ShopLogo } from "@/features/public/visuals";
 import type { PublicBusiness } from "@/types";
@@ -85,6 +85,7 @@ function ShopSlide({
 }) {
   const place = locationLabel(shop.locations_count, shop.city ?? shop.village);
   const flyers = shop.flyers_count ?? 0;
+  const offers = shop.offers_count ?? 0;
 
   return (
     <li {...(clone ? { "data-shop-clone": "", "aria-hidden": true } : {})}>
@@ -94,9 +95,9 @@ function ShopSlide({
           <span className="block truncate text-lg font-extrabold tracking-tight sm:text-xl">
             {shop.name}
           </span>
-          <span className="block truncate text-xs text-muted">
+          <span className="line-clamp-2 text-xs text-muted">
             {place ? `${place} · ` : ""}
-            {flyers} {campaignWord(flyers)}
+            {flyers} {campaignWord(flyers)} · {offers} {offerWord(offers)}
           </span>
         </span>
       </Link>

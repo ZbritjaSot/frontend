@@ -7,6 +7,9 @@ type BundlePayload = { data: OfferBundle };
 
 export const PENDING_OFFERS_PAGE_SIZE = 15;
 
+/** Admin offer board lists: live ("Aktive"), everything, or business-hidden items. */
+export type AdminOfferScope = "approved" | "all" | "hidden";
+
 export async function fetchPendingOffers(
   page = 1,
   perPage = PENDING_OFFERS_PAGE_SIZE,
@@ -46,14 +49,19 @@ export async function fetchApprovedOffers(
   page = 1,
   perPage = PENDING_OFFERS_PAGE_SIZE,
   q = "",
-  status: "approved" | "all" = "approved",
+  status: AdminOfferScope = "approved",
 ): Promise<Paginated<OfferBundle>> {
   const params = new URLSearchParams({
     page: String(page),
     per_page: String(perPage),
   });
   if (status === "approved") {
+    // "Aktive" means live on the site, so hidden items are left out.
     params.set("status", "approved");
+    params.set("hidden", "0");
+  }
+  if (status === "hidden") {
+    params.set("hidden", "1");
   }
   if (q.trim() !== "") {
     params.set("q", q.trim());
@@ -149,4 +157,21 @@ export async function takeDownOffer(
     },
   );
   return payload.data;
+}
+
+/** Un-hide: the offer/flyer goes back to the status it had before it was hidden. */
+export async function restoreOffer(id: string): Promise<OfferBundle> {
+  const payload = await apiFetch<BundlePayload>(
+    `/admin/offer-bundles/${id}/restore`,
+    { method: "POST", auth: true },
+  );
+  return payload.data;
+}
+
+/** Permanent delete. The API only accepts hidden offers/flyers. */
+export async function deleteHiddenOffer(id: string): Promise<void> {
+  await apiFetch<void>(`/admin/offer-bundles/${id}`, {
+    method: "DELETE",
+    auth: true,
+  });
 }

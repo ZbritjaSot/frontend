@@ -1,6 +1,6 @@
 "use client";
 
-import { DeleteOutlinedIcon, EditOutlinedIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
+import { EditOutlinedIcon, VisibilityOffOutlinedIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,10 +14,11 @@ import { hasRole } from "@/features/auth/api";
 import { ManagerReview } from "@/features/biz/ManagerReview";
 import { BIZ_OFFERS_PAGE_SIZE, type BundleCatalog } from "@/features/offers/bizApi";
 import { useMe } from "@/hooks/useAuth";
-import { bundleDisplayTitle, canDeleteOffer, canEditOffer, canSubmitOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { bundleDisplayTitle, canEditOffer, canHideOffer, canSubmitOffer, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { HiddenBadge } from "@/features/offers/HiddenBadge";
 import {
   useBizOffers,
-  useDeleteBizOffer,
+  useHideBizOffer,
   useSubmitBizOffer,
 } from "@/hooks/useBizOffers";
 import { formatDateShortSq } from "@/lib/format";
@@ -47,9 +48,9 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
     catalog,
   );
   const submitMutation = useSubmitBizOffer();
-  const deleteMutation = useDeleteBizOffer();
+  const hideMutation = useHideBizOffer();
   const [actionError, setActionError] = useState<string | null>(null);
-  const [bundleToDelete, setBundleToDelete] = useState<OfferBundle | null>(null);
+  const [bundleToHide, setBundleToHide] = useState<OfferBundle | null>(null);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -146,26 +147,24 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
     }
   }
 
-  async function confirmDelete() {
-    if (!bundleToDelete) {
+  async function confirmHide() {
+    if (!bundleToHide) {
       return;
     }
     setActionError(null);
     try {
-      await deleteMutation.mutateAsync(bundleToDelete.id);
-      setBundleToDelete(null);
-      // No backend soft-delete for offer bundles (hard DELETE, confirmed in
-      // OfferBundleController@destroy) — this is a confirmation toast only,
-      // no "Undo" action, since there is nothing left server-side to restore.
-      showToast("U fshi", { tone: "success" });
+      await hideMutation.mutateAsync(bundleToHide.id);
+      setBundleToHide(null);
+      // Only an admin can restore a hidden item, so there is no "Undo" here.
+      showToast("U fsheh", { tone: "success" });
     } catch (err) {
       const message = validationMessage(
         err,
-        isFlyer ? "Nuk mundëm ta fshijmë fletushkën." : "Nuk mundëm ta fshijmë ofertën.",
+        isFlyer ? "Nuk mundëm ta fshehim fletushkën." : "Nuk mundëm ta fshehim ofertën.",
       );
       setActionError(message);
       showToast(message, { tone: "error" });
-      setBundleToDelete(null);
+      setBundleToHide(null);
     }
   }
 
@@ -239,13 +238,16 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                       <CellLabel>Skadon</CellLabel>
                       {formatDateShortSq(bundle.expires_at)}
                     </p>
-                    <Tooltip content={OFFER_STATUS_HINT[bundle.status]} className={`w-fit self-center md:ml-6 ${dataCell.status}`}>
-                      <span
-                        className={`${offerStatusClass(bundle.status)} mt-0!`}
-                      >
-                        {OFFER_STATUS_LABEL[bundle.status]}
-                      </span>
-                    </Tooltip>
+                    <div className={`flex flex-wrap items-center gap-1.5 self-center md:ml-6 ${isHiddenOffer(bundle) ? dataCell.statusWide : dataCell.status}`}>
+                      <Tooltip content={OFFER_STATUS_HINT[bundle.status]} className="w-fit">
+                        <span
+                          className={`${offerStatusClass(bundle.status)} mt-0!`}
+                        >
+                          {OFFER_STATUS_LABEL[bundle.status]}
+                        </span>
+                      </Tooltip>
+                      {isHiddenOffer(bundle) ? <HiddenBadge /> : null}
+                    </div>
                     <div className={`flex flex-wrap items-center gap-1.5 border-l border-line pl-4 ${dataCell.actions}`}>
                       <Tooltip content="Shiko">
                         <Link
@@ -256,7 +258,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                           <VisibilityOutlinedIcon fontSize="small" />
                         </Link>
                       </Tooltip>
-                      {canEditOffer(bundle.status) ? (
+                      {!isHiddenOffer(bundle) && canEditOffer(bundle.status) ? (
                         <Tooltip content="Ndrysho">
                           <Link
                             href={`${basePath}/${bundle.id}/edit`}
@@ -267,7 +269,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                           </Link>
                         </Tooltip>
                       ) : null}
-                      {canSubmitOffer(bundle.status) ? (
+                      {!isHiddenOffer(bundle) && canSubmitOffer(bundle.status) ? (
                         <Tooltip content="Dërgo për aprovim">
                           <button
                             type="button"
@@ -281,19 +283,16 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                           </button>
                         </Tooltip>
                       ) : null}
-                      {canDeleteOffer(bundle.status) ? (
-                        <Tooltip content="Fshi">
+                      {canHideOffer(bundle) ? (
+                        <Tooltip content="Fshih">
                           <button
                             type="button"
                             className={iconButton}
-                            aria-label={`Fshi ${bundleDisplayTitle(bundle)}`}
-                            disabled={deleteMutation.isPending}
-                            onClick={() => setBundleToDelete(bundle)}
+                            aria-label={`Fshih ${bundleDisplayTitle(bundle)}`}
+                            disabled={hideMutation.isPending}
+                            onClick={() => setBundleToHide(bundle)}
                           >
-                            <DeleteOutlinedIcon
-                              fontSize="small"
-                              className="text-danger!"
-                            />
+                            <VisibilityOffOutlinedIcon fontSize="small" />
                           </button>
                         </Tooltip>
                       ) : null}
@@ -316,23 +315,21 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
       </div>
 
       <ConfirmModal
-        open={bundleToDelete !== null}
-        title={isFlyer ? "Fshi fletushkën" : "Fshi ofertat"}
+        open={bundleToHide !== null}
+        title={isFlyer ? "Fshih fletushkën" : "Fshih ofertat"}
         message={
-          bundleToDelete
-            ? bundleToDelete.status === "approved"
-              ? `Fshi “${bundleDisplayTitle(bundleToDelete)}”? Hiqet nga faqja publike.`
-              : `Fshi “${bundleDisplayTitle(bundleToDelete)}”?`
+          bundleToHide
+            ? `Fshih “${bundleDisplayTitle(bundleToHide)}”? Nuk do të shfaqet më në faqen publike dhe nuk mund të ndryshohet. Vetëm administratori mund ta rikthejë.`
             : ""
         }
-        confirmLabel="Fshi"
+        confirmLabel="Fshih"
         cancelLabel="Anulo"
         danger
-        pending={deleteMutation.isPending}
-        onConfirm={confirmDelete}
+        pending={hideMutation.isPending}
+        onConfirm={confirmHide}
         onClose={() => {
-          if (!deleteMutation.isPending) {
-            setBundleToDelete(null);
+          if (!hideMutation.isPending) {
+            setBundleToHide(null);
           }
         }}
       />

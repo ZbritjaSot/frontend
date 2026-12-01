@@ -4,12 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   approveOffer,
   createAdminOfferBundle,
+  deleteHiddenOffer,
   fetchActiveStores,
   fetchAdminBusinessBundles,
   fetchAdminOfferBundle,
   fetchApprovedOffers,
   fetchPendingOffers,
+  restoreOffer,
   takeDownOffer,
+  type AdminOfferScope,
   updateAdminOfferBundle,
 } from "@/features/admin/offersApi";
 import type { BundleCatalog } from "@/features/offers/bizApi";
@@ -27,6 +30,12 @@ export const adminApprovedOffersQueryKey = [
   "approved",
 ] as const;
 
+export const adminHiddenOffersQueryKey = [
+  "admin",
+  "offer-bundles",
+  "hidden",
+] as const;
+
 export const adminOfferBundleQueryKey = (id: string) =>
   ["admin", "offer-bundles", id] as const;
 
@@ -41,13 +50,15 @@ export function usePendingOffers(page = 1, q = "") {
 export function useApprovedOffers(
   page = 1,
   q = "",
-  status: "approved" | "all" = "approved",
+  status: AdminOfferScope = "approved",
 ) {
   return useQuery({
     queryKey: [
       ...(status === "all"
         ? (["admin", "offer-bundles", "all"] as const)
-        : adminApprovedOffersQueryKey),
+        : status === "hidden"
+          ? adminHiddenOffersQueryKey
+          : adminApprovedOffersQueryKey),
       page,
       q,
     ],
@@ -154,6 +165,27 @@ export function useTakeDownOffer() {
       await queryClient.invalidateQueries({
         queryKey: adminOfferBundleQueryKey(id),
       });
+    },
+  });
+}
+
+export function useRestoreOffer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => restoreOffer(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin", "offer-bundles"] });
+    },
+  });
+}
+
+export function useDeleteHiddenOffer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteHiddenOffer(id),
+    onSuccess: async (_data, id) => {
+      queryClient.removeQueries({ queryKey: adminOfferBundleQueryKey(id) });
+      await queryClient.invalidateQueries({ queryKey: ["admin", "offer-bundles"] });
     },
   });
 }

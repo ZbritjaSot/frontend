@@ -10,6 +10,7 @@ import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Spinner } from "@/components/ui/Spinner";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
+import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { AdminBusinessCatalog } from "@/features/admin/AdminBusinessCatalog";
 import { MailResends } from "@/features/admin/MailResends";
 import { ManagerNote } from "@/features/biz/ManagerNote";
@@ -53,6 +54,7 @@ function clockLabel(value: string): string {
 
 const PROFILE_SECTIONS = [
   ["biznesi", "Biznesi"],
+  ["orari", "Orari"],
   ["abonimi", "Abonimi"],
   ["llogaria", "Llogaria"],
   ["galeria", "Galeria"],
@@ -521,6 +523,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
           ) : null}
         </section>
         </section>
+        {section === "orari" ? <OpeningHoursForm businessId={business.id} /> : null}
         <section className={section === "abonimi" ? "" : "hidden"}>
         <section className="rounded-2xl border border-line">
           <div className="flex items-start justify-between gap-4 p-5">

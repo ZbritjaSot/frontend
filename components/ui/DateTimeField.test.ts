@@ -211,3 +211,26 @@ describe("DateTimeField inside a Modal", () => {
     expect(middle.defaultPrevented).toBe(false);
   });
 });
+
+describe("DateTimeField layout", () => {
+  function weekShape() {
+    const grid = screen.getByRole("grid", { name: "Ditët" });
+    return Array.from(grid.querySelectorAll('[role="row"]')).map(
+      (row) => row.querySelectorAll('[role="gridcell"]').length,
+    );
+  }
+
+  it("always renders six full weeks, whatever the month needs", () => {
+    // February 2027 starts on Monday and needs 4 weeks; March 2027 needs 5;
+    // May 2027 starts on Saturday and needs 6.
+    openCalendar("2027-02-15");
+    expect(weekShape()).toEqual([7, 7, 7, 7, 7, 7]);
+    expect(screen.getAllByRole("gridcell").filter((cell) => cell.tagName === "BUTTON")).toHaveLength(28);
+
+    for (let month = 0; month < 3; month += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Muaji tjetër" }));
+      expect(weekShape()).toEqual([7, 7, 7, 7, 7, 7]);
+    }
+    expect(screen.getByRole("gridcell", { name: formatWeekdayDateSq(2027, 5, 31) })).toBeTruthy();
+  });
+});

@@ -14,6 +14,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { isNetworkError } from "@/lib/api";
 import { removeFavoriteStored } from "@/lib/favorites";
 import { button } from "@/lib/ui";
+import { BackButton } from "@/components/ui/BackButton";
 
 export function FavoritesView() {
   const { refs } = useFavorites();
@@ -59,7 +60,8 @@ export function FavoritesView() {
 
   return (
     <Band pad="page">
-      <p className={kicker}>Ruajtjet e tua</p>
+      <BackButton fallbackHref="/" />
+      <p className={`${kicker} mt-4`}>Ruajtjet e tua</p>
       <h1 className="m-0 mt-2 text-title-1">
         Të preferuarat
       </h1>

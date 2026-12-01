@@ -3,11 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createBizOfferBundle,
-  deleteBizOfferBundle,
   fetchActiveCategories,
   fetchBizOfferBundle,
   fetchBizOfferBundles,
   fetchBizOfferViews,
+  hideBizOfferBundle,
   submitBizOfferBundle,
   updateBizOfferBundle,
   type BundleCatalog,
@@ -119,10 +119,10 @@ export function useSubmitBizOffer() {
   });
 }
 
-export function useDeleteBizOffer() {
+export function useHideBizOffer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deleteBizOfferBundle(id),
+    mutationFn: (id: string) => hideBizOfferBundle(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: bizOffersQueryKey });
     },

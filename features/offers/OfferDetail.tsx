@@ -14,6 +14,8 @@ import { ProductVisual } from "@/features/public/visuals";
 import { formatDateSq, formatEurFromCents } from "@/lib/format";
 import { button } from "@/lib/ui";
 import type { PublicOffer } from "@/types";
+import { BackButton } from "@/components/ui/BackButton";
+import { ReportPriceButton } from "@/features/offers/ReportPriceButton";
 
 type OfferDetailProps = {
   offer: PublicOffer;
@@ -30,10 +32,11 @@ export function OfferDetail({ offer, related = [], recommended = [] }: OfferDeta
   return (
     <article>
       <Frame className="pt-8">
-        <Breadcrumbs items={offerCrumbs(offer)} />
+        <BackButton fallbackHref="/oferta" />
+        <Breadcrumbs items={offerCrumbs(offer)} className="mt-2" />
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
-          <div className="lg:col-span-7">
-            <div className="relative h-full overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="flex flex-col gap-1 lg:col-span-7">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-white lg:flex-1">
               <ProductVisual
                 name={offer.name}
                 imageUrl={offer.image?.detail_url}
@@ -57,6 +60,7 @@ export function OfferDetail({ offer, related = [], recommended = [] }: OfferDeta
                 />
               </span>
             </div>
+            <ReportPriceButton offerId={offer.id} offerName={offer.name} className="self-end" />
           </div>
 
           <div className="rounded-2xl border border-line bg-elevated p-5 sm:p-6 lg:col-span-5 dark:border-white/10 dark:bg-[#1a2420]">

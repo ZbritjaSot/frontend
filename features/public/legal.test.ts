@@ -1,9 +1,14 @@
 /** @vitest-environment jsdom */
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
-import PrivacyPage from "@/app/(public)/privatesia/page";
-import TermsPage from "@/app/(public)/kushtet/page";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ back: vi.fn() }),
+}));
+
+const { default: PrivacyPage } = await import("@/app/(public)/privatesia/page");
+const { default: TermsPage } = await import("@/app/(public)/kushtet/page");
 import {
   PRIVACY_LEGAL_LAST_UPDATED,
   TERMS_LEGAL_LAST_UPDATED,

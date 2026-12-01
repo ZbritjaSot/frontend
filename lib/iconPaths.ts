@@ -22,6 +22,7 @@ export const icons = {
   "trash": [{ d: "M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6", detail: true }],
   "edit": [{ d: "M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14 7l3 3", detail: true }],
   "eye": [{ d: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6a3 3 0 0 1 0-6z", detail: true }],
+  "eye-off": [{ d: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6a3 3 0 0 1 0-6zM4 4l16 16", detail: true }],
   "lock": [{ d: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", detail: true }],
   "lock-open": [{ d: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", detail: true }],
   "send": [{ d: "M21 3L3 10.5l7 2.5 2.5 7zM21 3L10 13", detail: true }],
@@ -53,6 +54,7 @@ export const icons = {
   "sort": [{ d: "M4 7h16M7 12h10M10 17h4", detail: true }],
   "monitor": [{ d: "M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 20h6M12 16v4", detail: true }],
   "bell": [{ d: "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" }],
+  "flag": [{ d: "M5 21V4M5 4.5c4.5-2 7.5 2 12.5 0v8.5c-5 2-8-2-12.5 0", detail: true }],
 } as const satisfies Record<string, readonly { d: string; detail?: boolean; evenodd?: boolean }[]>;
 
 export type IconName = keyof typeof icons;

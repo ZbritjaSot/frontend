@@ -88,3 +88,23 @@ describe("SiteHeader mobile menu", () => {
     expect(screen.getByRole("button", { name: "Hap menynë" }).getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("SiteHeader navigation", () => {
+  it("shows Partners as a plain link and 24/7 as the highlighted pill", () => {
+    render(createElement(SiteHeader));
+    const desktop = screen.getByRole("navigation", { name: "Kryesore" });
+    const links = Array.from(desktop.querySelectorAll("a"));
+
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      "Ofertat",
+      "Fletushkat",
+      "Partnerët",
+      "24/7",
+    ]);
+    const partners = links.find((link) => link.getAttribute("href") === "/biznese");
+    const openAllHours = links.find((link) => link.getAttribute("href") === "/24-7");
+    expect(partners?.className).toContain("border-b-2");
+    expect(openAllHours?.className).toContain("rounded-full");
+    expect(openAllHours?.querySelector(".partner-dot-pulse")).toBeTruthy();
+  });
+});

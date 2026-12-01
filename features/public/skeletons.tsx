@@ -95,7 +95,7 @@ export function OfferCatalogueSkeleton() {
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="grid gap-2">
-            <Bone className="aspect-square rounded-2xl" />
+            <Bone className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
             <Bone className="h-3 w-1/2 rounded-full" />
             <Bone className="h-4 w-5/6" />
             <Bone className="h-4 w-2/5" />
@@ -163,6 +163,40 @@ export function PartnerDirectorySkeleton() {
   );
 }
 
+export function OpenAllHoursSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Duke ngarkuar dyqanet 24/7" className={`${frame} py-8`}>
+      <Bone className="h-3 w-28 rounded-full" />
+      <Bone className="mt-3 h-14 w-1/2" />
+      <Bone className="mt-4 h-5 w-72 max-w-full" />
+      <Bone className="mt-6 h-11 w-full max-w-xl rounded-full" />
+      <div className="mt-4 flex gap-2 overflow-hidden">
+        {Array.from({ length: 5 }, (_, index) => (
+          <Bone key={index} className="h-11 w-28 shrink-0 rounded-full" />
+        ))}
+      </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <div key={index} className="grid gap-4 rounded-2xl border border-line p-5">
+            <div className="flex items-start gap-3">
+              <Bone className="size-16 rounded-2xl" />
+              <div className="grid flex-1 gap-2">
+                <Bone className="h-5 w-2/3" />
+                <Bone className="h-3 w-1/2 rounded-full" />
+              </div>
+            </div>
+            <Bone className="h-9 w-full rounded-xl" />
+            <div className="flex gap-2">
+              <Bone className="h-11 w-28 rounded-full" />
+              <Bone className="ml-auto h-11 w-24 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function OfferDetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="Duke ngarkuar ofertën" className={`${frame} py-8`}>
@@ -183,7 +217,7 @@ export function OfferDetailSkeleton() {
       <Bone className="mt-10 h-6 w-48" />
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Bone key={index} className="aspect-square rounded-2xl" />
+          <Bone key={index} className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
         ))}
       </div>
     </div>
@@ -247,7 +281,7 @@ export function ShopDetailSkeleton() {
       <Bone className="mt-8 h-7 w-48" />
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Bone key={index} className="aspect-square rounded-2xl" />
+          <Bone key={index} className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
         ))}
       </div>
     </div>
@@ -269,7 +303,7 @@ export function FavoritesSkeleton() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="grid gap-2">
-              <Bone className="aspect-square rounded-2xl" />
+              <Bone className="aspect-square max-md:aspect-[5/4] rounded-2xl" />
               <Bone className="h-4 w-3/4" />
             </div>
           ))}

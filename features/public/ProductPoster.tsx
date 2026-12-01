@@ -37,7 +37,7 @@ export function ProductPoster({
             eager={eager}
             priority={priority}
             sizes="(max-width: 640px) 50vw, 280px"
-            className="aspect-square w-full"
+            className="aspect-square w-full max-md:aspect-[5/4]"
           />
           {offer.discount_percent != null && offer.discount_percent > 0 ? (
             <DiscountRail percent={offer.discount_percent} size="lg" />

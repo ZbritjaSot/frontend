@@ -10,16 +10,27 @@ import {
 } from "@/components/ui/OfferStatusFilters";
 import { pageTitle } from "@/lib/ui";
 
+type AdminOfferView = OfferListStatus | "hidden";
+
+const ADMIN_FILTERS: readonly (readonly [AdminOfferView, string])[] = [
+  ["", "Të gjitha"],
+  ["pending", "Në pritje"],
+  ["approved", "Aktive"],
+  ["hidden", "Fshehur"],
+];
+
 export function AdminOffersBoard() {
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("status");
-  const view: OfferListStatus =
+  const view: AdminOfferView =
     requested === "all"
       ? ""
-      : requested === "approved" || params.get("view") === "aktive"
-        ? "approved"
-        : "pending";
+      : requested === "hidden"
+        ? "hidden"
+        : requested === "approved" || params.get("view") === "aktive"
+          ? "approved"
+          : "pending";
 
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
@@ -38,15 +49,15 @@ export function AdminOffersBoard() {
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  function setView(next: OfferListStatus) {
+  function setView(next: AdminOfferView) {
     setPage(1);
     setQuery("");
     setQ("");
     router.replace(
       next === ""
         ? "/admin/offers?status=all"
-        : next === "approved"
-          ? "/admin/offers?status=approved"
+        : next === "approved" || next === "hidden"
+          ? `/admin/offers?status=${next}`
           : "/admin/offers",
     );
   }
@@ -54,7 +65,7 @@ export function AdminOffersBoard() {
   return (
     <>
       <h1 className={pageTitle}>Ofertat</h1>
-      <OfferStatusFilters value={view} onChange={setView} />
+      <OfferStatusFilters value={view} onChange={setView} options={ADMIN_FILTERS} />
       {view === "pending" ? (
         <AdminPendingOffers
           query={query}
@@ -70,7 +81,7 @@ export function AdminOffersBoard() {
           q={q}
           page={page}
           onPageChange={setPage}
-          scope={view === "approved" ? "approved" : "all"}
+          scope={view === "approved" ? "approved" : view === "hidden" ? "hidden" : "all"}
         />
       )}
     </>

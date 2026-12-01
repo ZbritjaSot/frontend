@@ -14,6 +14,18 @@ const navClass =
 
 const WEEKDAYS = ["H", "M", "M", "E", "P", "S", "D"] as const;
 
+/** Six weeks: the most any month needs, used for every month. */
+const CALENDAR_WEEKS = 6;
+const CALENDAR_CELLS = CALENDAR_WEEKS * 7;
+
+/**
+ * Beside the clock on narrow rows (20–22rem), a long date ("22 qershor 2027")
+ * wraps to two lines and a short one ("1 maj 2027") does not. Reserve both lines
+ * there so picking a date never changes the field's height and shifts the form.
+ * Below 20rem the date and clock stack, so the date always fits on one line.
+ */
+const DATE_TWO_LINE_RESERVE = "@min-[20rem]:@max-[22rem]:min-h-[4.375rem]";
+
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, h) => ({
   value: String(h).padStart(2, "0"),
   label: String(h).padStart(2, "0"),
@@ -533,6 +545,11 @@ export function DateTimeField({
   for (let day = 1; day <= totalDays; day += 1) {
     cells.push({ day, key: `d-${day}` });
   }
+  // Always six full weeks, so switching months never changes the panel's size
+  // (or moves its header when the panel opens above the field).
+  for (let i = cells.length; i < CALENDAR_CELLS; i += 1) {
+    cells.push({ day: null, key: `tail-${i}` });
+  }
 
   /** Date-picker dialog pattern: Tab and Shift+Tab loop inside the open panel. */
   function onPanelKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
@@ -581,7 +598,7 @@ export function DateTimeField({
 
   const timeRow = dateOnly ? null : (
     <div
-      className="grid w-full max-w-[9.5rem] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 @min-[17rem]:w-[9.5rem] [&_ul]:min-w-[4.5rem]"
+      className="grid w-full max-w-[9.5rem] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 @min-[20rem]:w-[9.5rem] [&_ul]:min-w-[4.5rem]"
       aria-label="Ora"
     >
       <SelectField
@@ -639,11 +656,11 @@ export function DateTimeField({
           ) : null}
         </button>
       ) : (
-        <div className="flex flex-col gap-[0.45rem] @min-[17rem]:flex-row @min-[17rem]:items-center">
+        <div className="flex flex-col gap-[0.45rem] @min-[20rem]:flex-row @min-[20rem]:items-center">
           <button
             type="button"
             id={id}
-            className={`${triggerClass} @min-[17rem]:w-auto @min-[17rem]:min-w-0 @min-[17rem]:flex-1`}
+            className={`${triggerClass} @min-[20rem]:w-auto @min-[20rem]:min-w-0 @min-[20rem]:flex-1 ${DATE_TWO_LINE_RESERVE}`}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={panelId}
@@ -711,7 +728,7 @@ export function DateTimeField({
           </div>
 
           <div className="grid gap-0.5" role="grid" aria-label="Ditët">
-            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
+            {Array.from({ length: CALENDAR_WEEKS }, (_, week) => (
               <div key={`week-${week}`} role="row" className="grid grid-cols-7 gap-0.5">
                 {cells.slice(week * 7, week * 7 + 7).map((cell) => {
                   if (cell.day === null) {

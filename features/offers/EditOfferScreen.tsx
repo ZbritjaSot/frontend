@@ -7,7 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferForm } from "@/features/offers/OfferForm";
-import { canEditOffer, OFFER_STATUS_LABEL } from "@/features/offers/status";
+import { canEditOffer, isHiddenOffer, OFFER_STATUS_LABEL } from "@/features/offers/status";
 import { useBizOffer } from "@/hooks/useBizOffers";
 import { validationMessage } from "@/lib/api";
 import { button, pageTitle, panelLead } from "@/lib/ui";
@@ -80,11 +80,13 @@ export function EditOfferScreen({ id, catalog = "flyers" }: EditOfferScreenProps
     );
   }
 
-  if (!canEditOffer(bundle.status)) {
+  if (isHiddenOffer(bundle) || !canEditOffer(bundle.status)) {
     return (
       <div className="max-w-[40rem]">
         <p className={panelLead}>
-          Nuk mund të ndryshohet (statusi: {OFFER_STATUS_LABEL[bundle.status]}).
+          {isHiddenOffer(bundle)
+            ? "Nuk mund të ndryshohet sepse është fshehur. Vetëm administratori mund ta rikthejë."
+            : `Nuk mund të ndryshohet (statusi: ${OFFER_STATUS_LABEL[bundle.status]}).`}
         </p>
         <Link href={listHref} className={button({ variant: "secondary" })}>
           <ArrowBackIcon fontSize="small" />

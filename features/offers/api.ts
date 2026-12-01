@@ -250,3 +250,41 @@ export function isNotFound(error: unknown): boolean {
 }
 
 export { ApiError };
+
+/** A city in the 24/7 directory, with how many 24/7 locations it has. */
+export type OpenAllHoursCity = { name: string; count: number };
+
+export type OpenAllHoursPage = Paginated<PublicBusiness> & { cities?: OpenAllHoursCity[] };
+
+export const OPEN_ALL_HOURS_PAGE_SIZE = 24;
+
+/** 24/7 directory: public locations open around the clock (no rails), plus the cities that have them. */
+export async function fetchOpenAllHoursShops(
+  query: { q?: string; city?: string; page?: number } = {},
+): Promise<OpenAllHoursPage> {
+  const params = new URLSearchParams();
+  params.set("open_24_7", "1");
+  params.set("per_page", String(OPEN_ALL_HOURS_PAGE_SIZE));
+  if (query.q) {
+    params.set("q", query.q);
+  }
+  if (query.city) {
+    params.set("city", query.city);
+  }
+  if (query.page && query.page > 1) {
+    params.set("page", String(query.page));
+  }
+
+  return apiFetch<OpenAllHoursPage>(`/businesses?${params.toString()}`, {
+    ...PUBLIC_FETCH,
+  });
+}
+
+/** Anonymous "wrong price" report. The API dedupes per client and per day. */
+export async function reportOfferPrice(offerId: string, message: string): Promise<void> {
+  await apiFetch(`/offers/${encodeURIComponent(offerId)}/price-reports`, {
+    method: "POST",
+    auth: true,
+    body: JSON.stringify({ message }),
+  });
+}

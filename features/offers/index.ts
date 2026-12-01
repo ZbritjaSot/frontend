@@ -7,7 +7,7 @@ export { OfferDetail } from "./OfferDetail";
 export { OfferForm } from "./OfferForm";
 export { ViewOfferScreen } from "./ViewOfferScreen";
 export {
-  canDeleteOffer,
+  canHideOffer,
   canEditOffer,
   canSubmitOffer,
   OFFER_STATUS_LABEL,

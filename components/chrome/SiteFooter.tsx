@@ -31,6 +31,9 @@ export function SiteFooter() {
               <Link href="/biznese" className={link}>
                 Partnerët
               </Link>
+              <Link href="/24-7" className={link}>
+                24/7
+              </Link>
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/privatesia" className={link}>

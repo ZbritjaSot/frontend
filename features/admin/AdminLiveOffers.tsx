@@ -1,18 +1,25 @@
 "use client";
 
-import { VisibilityOutlinedIcon } from "@/components/ui/icons";
+import { DeleteOutlinedIcon, RestoreIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
+import { useState } from "react";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
 import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
-import { PENDING_OFFERS_PAGE_SIZE } from "@/features/admin/offersApi";
-import { bundleDisplayTitle, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
-import { useApprovedOffers } from "@/hooks/useAdminOffers";
+import { useToast } from "@/components/ui/Toast";
+import { PENDING_OFFERS_PAGE_SIZE, type AdminOfferScope } from "@/features/admin/offersApi";
+import { HiddenBadge } from "@/features/offers/HiddenBadge";
+import { bundleDisplayTitle, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { useApprovedOffers, useDeleteHiddenOffer, useRestoreOffer } from "@/hooks/useAdminOffers";
 import { formatDateShortSq } from "@/lib/format";
 import { validationMessage } from "@/lib/api";
 import { button, iconButton, offerStatusClass, panelLead } from "@/lib/ui";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { CellLabel, dataCell, dataRowCard } from "@/components/ui/DataRow";
+import type { OfferBundle } from "@/types";
+
+export const ADMIN_HIDDEN_HINT = "Biznesi e ka fshehur. Nuk shfaqet publikisht derisa ta rikthesh.";
 
 export function AdminLiveOffers({
   query,
@@ -27,13 +34,14 @@ export function AdminLiveOffers({
   q?: string;
   page: number;
   onPageChange: (page: number) => void;
-  scope?: "approved" | "all";
+  scope?: AdminOfferScope;
 }) {
   const { data, isLoading, isError, error, refetch } = useApprovedOffers(
     page,
     q,
     scope,
   );
+  const hidden = useHiddenOfferActions();
 
   if (isLoading) {
     return (
@@ -41,7 +49,9 @@ export function AdminLiveOffers({
         label={
           scope === "all"
             ? "Duke ngarkuar ofertat"
-            : "Duke ngarkuar ofertat aktive"
+            : scope === "hidden"
+              ? "Duke ngarkuar ofertat e fshehura"
+              : "Duke ngarkuar ofertat aktive"
         }
       />
     );
@@ -79,7 +89,9 @@ export function AdminLiveOffers({
           {q === ""
             ? scope === "all"
               ? "Nuk ka oferta."
-              : "Nuk ka oferta aktive."
+              : scope === "hidden"
+                ? "Nuk ka oferta ose fletushka të fshehura."
+                : "Nuk ka oferta aktive."
             : "Nuk u gjet asnjë ofertë."}
         </p>
       ) : (
@@ -121,13 +133,16 @@ export function AdminLiveOffers({
                       <CellLabel>Skadon</CellLabel>
                       {formatDateShortSq(bundle.expires_at)}
                     </p>
-                    <Tooltip content={OFFER_STATUS_HINT[bundle.status]} className={`w-fit self-center md:ml-6 ${dataCell.status}`}>
-                      <span
-                        className={`${offerStatusClass(bundle.status)} mt-0!`}
-                      >
-                        {OFFER_STATUS_LABEL[bundle.status]}
-                      </span>
-                    </Tooltip>
+                    <div className={`flex flex-wrap items-center gap-1.5 self-center md:ml-6 ${isHiddenOffer(bundle) ? dataCell.statusWide : dataCell.status}`}>
+                      <Tooltip content={OFFER_STATUS_HINT[bundle.status]} className="w-fit">
+                        <span
+                          className={`${offerStatusClass(bundle.status)} mt-0!`}
+                        >
+                          {OFFER_STATUS_LABEL[bundle.status]}
+                        </span>
+                      </Tooltip>
+                      {isHiddenOffer(bundle) ? <HiddenBadge hint={ADMIN_HIDDEN_HINT} /> : null}
+                    </div>
                     <div className={`flex items-center gap-1.5 border-l border-line pl-4 ${dataCell.actions}`}>
                       <Tooltip content="Shiko">
                         <Link
@@ -138,6 +153,32 @@ export function AdminLiveOffers({
                           <VisibilityOutlinedIcon fontSize="small" />
                         </Link>
                       </Tooltip>
+                      {isHiddenOffer(bundle) ? (
+                        <>
+                          <Tooltip content="Rikthe">
+                            <button
+                              type="button"
+                              className={iconButton}
+                              aria-label={`Rikthe ${bundleDisplayTitle(bundle)}`}
+                              disabled={hidden.busy}
+                              onClick={() => hidden.askRestore(bundle)}
+                            >
+                              <RestoreIcon fontSize="small" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content="Fshi përgjithmonë">
+                            <button
+                              type="button"
+                              className={iconButton}
+                              aria-label={`Fshi përgjithmonë ${bundleDisplayTitle(bundle)}`}
+                              disabled={hidden.busy}
+                              onClick={() => hidden.askDelete(bundle)}
+                            >
+                              <DeleteOutlinedIcon fontSize="small" className="text-danger!" />
+                            </button>
+                          </Tooltip>
+                        </>
+                      ) : null}
                     </div>
                   </li>
                 );
@@ -153,6 +194,102 @@ export function AdminLiveOffers({
           />
         </div>
       )}
+      {hidden.modals}
     </div>
   );
+}
+
+/**
+ * Restore / permanently delete for business-hidden offers and flyers, with
+ * their confirm dialogs. Shared by the "Fshehur" list and the admin offer page.
+ */
+export function useHiddenOfferActions({
+  onRestored,
+  onDeleted,
+}: {
+  onRestored?: () => void;
+  onDeleted?: () => void;
+} = {}) {
+  const restoreMutation = useRestoreOffer();
+  const deleteMutation = useDeleteHiddenOffer();
+  const [toRestore, setToRestore] = useState<OfferBundle | null>(null);
+  const [toDelete, setToDelete] = useState<OfferBundle | null>(null);
+  const { showToast } = useToast();
+
+  async function confirmRestore() {
+    if (!toRestore) {
+      return;
+    }
+    try {
+      await restoreMutation.mutateAsync(toRestore.id);
+      showToast("U rikthye", { tone: "success" });
+      onRestored?.();
+    } catch (err) {
+      showToast(validationMessage(err, "Nuk mundëm ta rikthejmë."), { tone: "error" });
+    }
+    setToRestore(null);
+  }
+
+  async function confirmDelete() {
+    if (!toDelete) {
+      return;
+    }
+    try {
+      await deleteMutation.mutateAsync(toDelete.id);
+      showToast("U fshi përgjithmonë", { tone: "success" });
+      onDeleted?.();
+    } catch (err) {
+      showToast(validationMessage(err, "Nuk mundëm ta fshijmë."), { tone: "error" });
+    }
+    setToDelete(null);
+  }
+
+  const modals = (
+    <>
+      <ConfirmModal
+        open={toRestore !== null}
+        title="Rikthe"
+        message={
+          toRestore
+            ? `Rikthe “${bundleDisplayTitle(toRestore)}”? Kthehet me statusin “${OFFER_STATUS_LABEL[toRestore.status]}” dhe, nëse është aktive, shfaqet sërish në faqen publike.`
+            : ""
+        }
+        confirmLabel="Rikthe"
+        cancelLabel="Anulo"
+        pending={restoreMutation.isPending}
+        onConfirm={confirmRestore}
+        onClose={() => {
+          if (!restoreMutation.isPending) {
+            setToRestore(null);
+          }
+        }}
+      />
+      <ConfirmModal
+        open={toDelete !== null}
+        title="Fshi përgjithmonë"
+        message={
+          toDelete
+            ? `Fshi përgjithmonë “${bundleDisplayTitle(toDelete)}” bashkë me produktet dhe fotot? Ky veprim nuk mund të kthehet.`
+            : ""
+        }
+        confirmLabel="Fshi përgjithmonë"
+        cancelLabel="Anulo"
+        danger
+        pending={deleteMutation.isPending}
+        onConfirm={confirmDelete}
+        onClose={() => {
+          if (!deleteMutation.isPending) {
+            setToDelete(null);
+          }
+        }}
+      />
+    </>
+  );
+
+  return {
+    askRestore: setToRestore,
+    askDelete: setToDelete,
+    busy: restoreMutation.isPending || deleteMutation.isPending,
+    modals,
+  };
 }

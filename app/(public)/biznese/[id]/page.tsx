@@ -1,3 +1,4 @@
+import { ShopHours } from "@/features/public/ShopHours";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { shopLinks } from "@/features/business/links";
@@ -22,6 +23,7 @@ import { browsePath } from "@/lib/browse";
 import { publicPageMetadata } from "@/lib/metadata";
 import { SITE_NAME } from "@/lib/site";
 import type { CategorySummary, PublicBusiness, PublicFolder, PublicOffer } from "@/types";
+import { BackButton } from "@/components/ui/BackButton";
 
 type BusinessPageProps = {
   params: Promise<{ id: string }>;
@@ -142,6 +144,7 @@ export default async function BusinessPage({
   return (
     <article>
       <Frame className="pt-8">
+        <BackButton fallbackHref="/biznese" className="mb-4" />
         <header className="grid gap-6">
           <div className={`${panel} p-5 sm:p-6`}>
             <div
@@ -167,6 +170,7 @@ export default async function BusinessPage({
                   {folderTotal} {campaignWord(folderTotal)} · {offerTotal}{" "}
                   {offerWord(offerTotal)}
                 </p>
+                <ShopHours business={business} />
               </div>
               {hasLinks ? (
                 <div className="min-w-0 w-full sm:max-w-[14rem] lg:justify-self-end lg:pt-2">
