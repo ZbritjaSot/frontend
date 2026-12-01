@@ -127,11 +127,12 @@ export async function submitBizOfferBundle(id: string): Promise<OfferBundle> {
   return payload.data;
 }
 
-export async function deleteBizOfferBundle(id: string): Promise<void> {
-  await apiFetch<void>(`/biz/offer-bundles/${id}`, {
-    method: "DELETE",
+export async function hideBizOfferBundle(id: string): Promise<OfferBundle> {
+  const payload = await apiFetch<BundlePayload>(`/biz/offer-bundles/${id}/hide`, {
+    method: "POST",
     auth: true,
   });
+  return payload.data;
 }
 
 /** Active categories for the offer form picker. */

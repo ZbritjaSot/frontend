@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferBundleView } from "@/features/offers/OfferBundleView";
-import { bundleDisplayTitle, canEditOffer, canSubmitOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { bundleDisplayTitle, canEditOffer, canSubmitOffer, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { HiddenBadge } from "@/features/offers/HiddenBadge";
 import { useBizOffer, useSubmitBizOffer } from "@/hooks/useBizOffers";
 import { formatDateShortSq } from "@/lib/format";
 import { validationMessage } from "@/lib/api";
@@ -97,6 +98,7 @@ export function ViewOfferScreen({ id, catalog = "flyers" }: ViewOfferScreenProps
                 {OFFER_STATUS_LABEL[bundle.status]}
               </span>
             </Tooltip>
+            {isHiddenOffer(bundle) ? <HiddenBadge /> : null}
           </div>
           <p className="col-start-2 m-0 mt-2 text-sm text-muted">
             {formatDateShortSq(bundle.starts_at)} →{" "}
@@ -113,12 +115,12 @@ export function ViewOfferScreen({ id, catalog = "flyers" }: ViewOfferScreenProps
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canEditOffer(bundle.status) ? (
+          {!isHiddenOffer(bundle) && canEditOffer(bundle.status) ? (
             <Link href={editHref} className={button({ variant: "secondary" })}>
               Ndrysho
             </Link>
           ) : null}
-          {canSubmitOffer(bundle.status) ? (
+          {!isHiddenOffer(bundle) && canSubmitOffer(bundle.status) ? (
             <button
               type="button"
               className={button()}

@@ -39,7 +39,7 @@ export {
   useBizOffersByStatus,
   useBizOfferViews,
   useCreateBizOffer,
-  useDeleteBizOffer,
+  useHideBizOffer,
   useSubmitBizOffer,
   useUpdateBizOffer,
 } from "./useBizOffers";

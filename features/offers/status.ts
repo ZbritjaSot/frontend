@@ -72,6 +72,15 @@ export function canSubmitOffer(status: OfferStatus): boolean {
   return status === "draft";
 }
 
-export function canDeleteOffer(status: OfferStatus): boolean {
-  return status !== "expired";
+/** Badge shown beside the status once a business hides an offer/flyer. */
+export const HIDDEN_LABEL = "Fshehur";
+export const HIDDEN_HINT = "Nuk shfaqet në faqen publike. Vetëm administratori mund ta rikthejë.";
+
+export function isHiddenOffer(bundle: { hidden_at?: string | null }): boolean {
+  return Boolean(bundle.hidden_at);
+}
+
+/** Businesses hide instead of deleting; a hidden item can't be hidden again. */
+export function canHideOffer(bundle: { hidden_at?: string | null }): boolean {
+  return !isHiddenOffer(bundle);
 }

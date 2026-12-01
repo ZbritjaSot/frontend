@@ -253,6 +253,10 @@ export type OfferBundle = {
   /** True = product offers (not a public flyer folder). */
   is_standalone?: boolean;
   rejection_reason: string | null;
+  /** Set when the business hid it. Hidden items are off the public site; only an admin can restore or delete them. */
+  hidden_at?: string | null;
+  /** Admin only: who hid it. */
+  hidden_by?: { id: string; name: string; email: string } | null;
   cover_gallery_image_id?: string | null;
   /** Dedicated landscape image. Falls back to a product photo when empty. */
   image?: {

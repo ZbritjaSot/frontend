@@ -10,6 +10,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { OfferBundleView } from "@/features/offers/OfferBundleView";
 import { MailResends } from "@/features/admin/MailResends";
+import { ADMIN_HIDDEN_HINT, useHiddenOfferActions } from "@/features/admin/AdminLiveOffers";
+import { HiddenBadge } from "@/features/offers/HiddenBadge";
 import {
   useAdminOfferBundle,
   useApproveOffer,
@@ -18,7 +20,7 @@ import {
 import { validationMessage } from "@/lib/api";
 import { safeNextPath } from "@/lib/safeNextPath";
 import { formatDateShortSq } from "@/lib/format";
-import { bundleDisplayTitle, OFFER_STATUS_LABEL, publicBundlePath, OFFER_STATUS_HINT } from "@/features/offers/status";
+import { bundleDisplayTitle, isHiddenOffer, OFFER_STATUS_LABEL, publicBundlePath, OFFER_STATUS_HINT } from "@/features/offers/status";
 import {
   button,
   fieldError,
@@ -46,6 +48,9 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [confirmTakeDown, setConfirmTakeDown] = useState(false);
   const [takeDownReason, setTakeDownReason] = useState("");
+  const hiddenActions = useHiddenOfferActions({
+    onDeleted: () => router.replace("/admin/offers?status=hidden"),
+  });
 
   if (isLoading) {
     return <Spinner label="Duke ngarkuar fletushkën" />;
@@ -65,12 +70,24 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
     );
   }
 
-  const isPending = bundle.status === "pending";
-  const isApproved = bundle.status === "approved";
+  const isHidden = isHiddenOffer(bundle);
+  // Hidden items can only be restored or deleted; approving/taking down waits until restore.
+  const isPending = !isHidden && bundle.status === "pending";
+  const isApproved = !isHidden && bundle.status === "approved";
   const backHref =
     requestedBack ||
-    (isApproved ? "/admin/offers?status=approved" : "/admin/offers");
-  const backLabel = requestedBack ? "Kthehu" : isApproved ? "Aktive" : "Në pritje";
+    (isHidden
+      ? "/admin/offers?status=hidden"
+      : isApproved
+        ? "/admin/offers?status=approved"
+        : "/admin/offers");
+  const backLabel = requestedBack
+    ? "Kthehu"
+    : isHidden
+      ? "Fshehur"
+      : isApproved
+        ? "Aktive"
+        : "Në pritje";
   const editHref = requestedBack
     ? `/admin/offers/${bundle.id}/edit?back=${encodeURIComponent(requestedBack)}`
     : `/admin/offers/${bundle.id}/edit`;
@@ -148,6 +165,7 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
                 {OFFER_STATUS_LABEL[bundle.status]}
               </span>
             </Tooltip>
+            {isHidden ? <HiddenBadge hint={ADMIN_HIDDEN_HINT} /> : null}
           </div>
           <p className="col-start-2 m-0 mt-2 text-sm text-muted">
             {bundle.business?.name ?? "Biznes"}
@@ -160,11 +178,37 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
               ? "produkt"
               : "produkte"}
           </p>
+          {isHidden && bundle.hidden_at ? (
+            <p className="col-start-2 m-0 mt-1 text-sm font-semibold text-muted">
+              U fsheh më {formatDateShortSq(bundle.hidden_at)}
+              {bundle.hidden_by ? ` nga ${bundle.hidden_by.name || bundle.hidden_by.email}` : ""}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={editHref} className={button({ variant: "secondary" })}>
             Ndrysho
           </Link>
+          {isHidden ? (
+            <>
+              <button
+                type="button"
+                className={button()}
+                disabled={hiddenActions.busy}
+                onClick={() => hiddenActions.askRestore(bundle)}
+              >
+                Rikthe
+              </button>
+              <button
+                type="button"
+                className={button({ variant: "danger" })}
+                disabled={hiddenActions.busy}
+                onClick={() => hiddenActions.askDelete(bundle)}
+              >
+                Fshi përgjithmonë
+              </button>
+            </>
+          ) : null}
           {isPending ? (
             <button
               type="button"
@@ -210,6 +254,8 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
           />
         </div>
       ) : null}
+
+      {hiddenActions.modals}
 
       <ConfirmModal
         open={confirmApprove}
