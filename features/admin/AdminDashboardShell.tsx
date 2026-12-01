@@ -1,12 +1,14 @@
 "use client";
 
-import { AccountTreeOutlinedIcon, AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
+import { AccountTreeOutlinedIcon, AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, FlagOutlinedIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
   DashboardShell,
   type DashboardNavItem,
 } from "@/components/chrome/DashboardShell";
 import { latestExpiredSubscriptions } from "@/features/admin/expiredSubscriptions";
+import { fetchOpenPriceReportCount } from "@/features/admin/priceReportsApi";
 import { usePendingOffers } from "@/hooks/useAdminOffers";
 import { useMe } from "@/hooks/useAuth";
 import { useAdminSubscriptions } from "@/hooks/useAdminSubscriptions";
@@ -21,6 +23,12 @@ const baseNav: DashboardNavItem[] = [
     href: "/admin/offers",
     label: "Në pritje",
     icon: <PendingActionsIcon fontSize="small" />,
+    group: "Moderimi",
+  },
+  {
+    href: "/admin/price-reports",
+    label: "Raportimet",
+    icon: <FlagOutlinedIcon fontSize="small" />,
     group: "Moderimi",
   },
   {
@@ -97,10 +105,18 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
   const { data: subscriptions } = useAdminSubscriptions();
   const pendingCount = data?.meta?.total ?? data?.data?.length ?? 0;
   const expiredCount = latestExpiredSubscriptions(subscriptions?.data ?? []).length;
+  const { data: openReports = 0 } = useQuery({
+    queryKey: ["admin", "price-reports", "summary"],
+    queryFn: fetchOpenPriceReportCount,
+    enabled: Boolean(user),
+  });
 
   const nav = baseNav.map((item) => {
     if (item.href === "/admin/offers") {
       return { ...item, badge: pendingCount, badgeTone: "pending" as const };
+    }
+    if (item.href === "/admin/price-reports") {
+      return { ...item, badge: openReports, badgeTone: "danger" as const };
     }
     if (item.href === "/admin/subscriptions") {
       return { ...item, badge: expiredCount, badgeTone: "danger" as const };

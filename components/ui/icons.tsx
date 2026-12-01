@@ -29,6 +29,7 @@ export const SearchIcon = make("search");
 export const LockOpenOutlinedIcon = make("lock-open");
 export const ChevronRightIcon = make("chevron-right");
 export const SendOutlinedIcon = make("send");
+export const FlagOutlinedIcon = make("flag");
 export const HomeOutlinedIcon = make("home");
 export const PlaceOutlinedIcon = make("pin");
 export const HistoryOutlinedIcon = make("history");

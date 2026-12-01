@@ -54,6 +54,7 @@ export const icons = {
   "sort": [{ d: "M4 7h16M7 12h10M10 17h4", detail: true }],
   "monitor": [{ d: "M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 20h6M12 16v4", detail: true }],
   "bell": [{ d: "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" }],
+  "flag": [{ d: "M5 21V4M5 4.5c4.5-2 7.5 2 12.5 0v8.5c-5 2-8-2-12.5 0", detail: true }],
 } as const satisfies Record<string, readonly { d: string; detail?: boolean; evenodd?: boolean }[]>;
 
 export type IconName = keyof typeof icons;

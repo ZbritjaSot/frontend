@@ -32,7 +32,9 @@ export type AuditAction =
   | "placement_ordered"
   | "category_renamed"
   | "city_renamed"
-  | "section_titles";
+  | "section_titles"
+  | "price_reports_resolved"
+  | "price_reports_dismissed";
 
 export type AuditLog = {
   id: string;

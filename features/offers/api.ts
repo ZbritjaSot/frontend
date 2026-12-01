@@ -279,3 +279,12 @@ export async function fetchOpenAllHoursShops(
     ...PUBLIC_FETCH,
   });
 }
+
+/** Anonymous "wrong price" report. The API dedupes per client and per day. */
+export async function reportOfferPrice(offerId: string, message: string): Promise<void> {
+  await apiFetch(`/offers/${encodeURIComponent(offerId)}/price-reports`, {
+    method: "POST",
+    auth: true,
+    body: JSON.stringify({ message }),
+  });
+}

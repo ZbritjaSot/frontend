@@ -46,6 +46,8 @@ const actionCopy: Record<AuditAction, string> = {
   category_renamed: "Ndryshoi kategorinë",
   city_renamed: "Ndryshoi qytetin",
   section_titles: "Ndryshoi titujt e seksioneve",
+  price_reports_resolved: "Zgjidhi raportimet e çmimit",
+  price_reports_dismissed: "Hodhi poshtë raportimet e çmimit",
 };
 
 const importanceCopy: Record<AuditImportance, string> = {
