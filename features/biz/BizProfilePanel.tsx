@@ -130,11 +130,11 @@ export function BizProfilePanel() {
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("tab");
-  const section = requested === "abonimi" || requested === "llogaria" || requested === "galeria" || requested === "deget"
+  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "galeria" || requested === "deget"
     ? requested
     : "biznesi";
 
-  function setSection(next: "biznesi" | "abonimi" | "llogaria" | "galeria" | "deget") {
+  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "galeria" | "deget") {
     router.replace(next === "biznesi" ? "/biz/profile" : `/biz/profile?tab=${next}`);
   }
 
@@ -178,6 +178,7 @@ export function BizProfilePanel() {
   const status = subscription ? subscriptionStatus(subscription) : null;
   const tabs = [
     ["biznesi", "Biznesi"],
+    ["orari", "Orari"],
     ["abonimi", "Abonimi"],
     ["llogaria", "Llogaria"],
     ["galeria", "Galeria"],
@@ -248,9 +249,9 @@ export function BizProfilePanel() {
               });
             }}
           />
-          <OpeningHoursForm businessId={null} />
         </>
       ) : null}
+      {section === "orari" ? <OpeningHoursForm businessId={null} /> : null}
       {section === "abonimi" ? (
       <section className="py-5">
         <div className="flex items-center justify-between gap-4">

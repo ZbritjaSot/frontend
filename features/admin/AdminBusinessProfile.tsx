@@ -54,6 +54,7 @@ function clockLabel(value: string): string {
 
 const PROFILE_SECTIONS = [
   ["biznesi", "Biznesi"],
+  ["orari", "Orari"],
   ["abonimi", "Abonimi"],
   ["llogaria", "Llogaria"],
   ["galeria", "Galeria"],
@@ -456,7 +457,6 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               });
             }}
           />
-          <OpeningHoursForm businessId={business.id} />
           {business.location_status === "pending" ? (
             <div className="grid gap-3 border-t border-line px-5 py-4">
               <p className={`m-0 ${micro}`}>Adresë në pritje</p>
@@ -523,6 +523,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
           ) : null}
         </section>
         </section>
+        {section === "orari" ? <OpeningHoursForm businessId={business.id} /> : null}
         <section className={section === "abonimi" ? "" : "hidden"}>
         <section className="rounded-2xl border border-line">
           <div className="flex items-start justify-between gap-4 p-5">

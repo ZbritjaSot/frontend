@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  completeTime,
+  daySegments,
+  HOURS_PRESETS,
+  normalizeWeek,
+  summarizeWeek,
+  typeTime,
   dayMode,
   defaultWeek,
   editableWeek,
@@ -80,5 +86,83 @@ describe("day modes", () => {
       opens_at: null,
       closes_at: null,
     });
+  });
+});
+
+describe("week summary", () => {
+  it("groups consecutive equal days", () => {
+    expect(summarizeWeek(HOURS_PRESETS[1]!.week())).toEqual(["Hën–Sht 08:00–22:00", "Die mbyllur"]);
+    expect(summarizeWeek(HOURS_PRESETS[2]!.week())).toEqual(["Hën–Pre 08:00–16:00", "Sht–Die mbyllur"]);
+  });
+
+  it("keeps overnight and different days apart", () => {
+    const week = defaultWeek().map((day) =>
+      day.weekday === 5 ? { ...day, opens_at: "18:00", closes_at: "06:00" } : day,
+    );
+    expect(summarizeWeek(week)).toEqual([
+      "Hën–Enj 08:00–22:00",
+      "Pre 18:00–06:00 (të nesërmen)",
+      "Sht–Die 08:00–22:00",
+    ]);
+  });
+});
+
+describe("timeline segments", () => {
+  it("draws the day, and an overnight shift spilling into the next morning", () => {
+    const week = defaultWeek().map((day) =>
+      day.weekday === 5 ? { ...day, opens_at: "18:00", closes_at: "06:00" } : day,
+    );
+    expect(daySegments(week, 5)).toEqual([{ start: 0.75, end: 1, spill: false }]);
+    expect(daySegments(week, 6)).toEqual([
+      { start: 0, end: 0.25, spill: true },
+      { start: 8 / 24, end: 22 / 24, spill: false },
+    ]);
+  });
+
+  it("treats a 24:00 close as the end of the day and a Sunday shift as spilling into Monday", () => {
+    const week = defaultWeek().map((day) =>
+      day.weekday === 7 ? { ...day, opens_at: "22:00", closes_at: "02:00" } : { ...day, closes_at: "24:00" },
+    );
+    expect(daySegments(week, 1)[0]).toEqual({ start: 0, end: 2 / 24, spill: true });
+    expect(daySegments(week, 2)).toEqual([{ start: 8 / 24, end: 1, spill: false }]);
+  });
+
+  it("has no segments for a closed day", () => {
+    expect(daySegments([{ weekday: 1, is_closed: true, opens_at: null, closes_at: null }], 1)).toEqual([]);
+  });
+});
+
+describe("typed times", () => {
+  it("adds the colon by itself while typing digits", () => {
+    expect(typeTime("0")).toBe("0");
+    expect(typeTime("08")).toBe("08:");
+    expect(typeTime("08:3")).toBe("08:3");
+    expect(typeTime("0830")).toBe("08:30");
+    expect(typeTime("08:305")).toBe("08:30");
+    expect(typeTime("2200")).toBe("22:00");
+    expect(typeTime("ab1x2")).toBe("12:");
+  });
+
+  it("reads 3–9 (and 25–29) as a one-digit hour", () => {
+    expect(typeTime("8")).toBe("8:");
+    expect(typeTime("830")).toBe("8:30");
+    expect(typeTime("25")).toBe("2:5");
+    expect(typeTime("24")).toBe("24:");
+  });
+
+  it("lets backspace remove the digit before an auto colon", () => {
+    expect(typeTime("08", "08:")).toBe("0");
+    expect(typeTime("8", "8:")).toBe("");
+  });
+
+  it("completes a time when leaving the field", () => {
+    expect(completeTime("8:")).toBe("08:00");
+    expect(completeTime("8:3")).toBe("08:30");
+    expect(completeTime("22:")).toBe("22:00");
+    expect(completeTime("0")).toBe("00:00");
+    expect(completeTime("24:")).toBe("24:00");
+    expect(completeTime("")).toBe("");
+    expect(completeTime("25:00")).toBe("25:00");
+    expect(normalizeWeek([day("08:00", "00:00")])[0]!.closes_at).toBe("24:00");
   });
 });
