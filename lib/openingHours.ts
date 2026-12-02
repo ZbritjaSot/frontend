@@ -228,3 +228,49 @@ export function daySegments(days: OpeningHoursDay[], weekday: number): DaySegmen
   }
   return segments;
 }
+
+/** Minutes of the Kosovo day (0–1439) and ISO weekday (1 = Monday) for an instant. */
+function kosovoClock(now: Date): { weekday: number; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Belgrade",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  const weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(get("weekday")) + 1;
+  return { weekday, minutes: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
+}
+
+export const CLOSING_SOON_MINUTES = 60;
+
+/**
+ * True during the last hour before the shop closes, for the shift it is in right now
+ * (today's, or yesterday's overnight shift still running). False when closed or 24/7.
+ */
+export function isClosingSoon(days: OpeningHoursDay[], now: Date = new Date()): boolean {
+  const { weekday, minutes } = kosovoClock(now);
+  if (weekday < 1) {
+    return false;
+  }
+  const byDay = new Map(days.map((day) => [day.weekday, day]));
+  const yesterday = byDay.get(weekday === 1 ? 7 : weekday - 1);
+  if (yesterday && !yesterday.is_closed && yesterday.closes_at && isOvernight(yesterday)) {
+    const left = toMinutes(yesterday.closes_at) - minutes;
+    if (left > 0) {
+      return left <= CLOSING_SOON_MINUTES;
+    }
+  }
+  const today = byDay.get(weekday);
+  if (!today || today.is_closed || !today.opens_at || !today.closes_at) {
+    return false;
+  }
+  if (isOvernight(today)) {
+    // Closes tomorrow: the warning comes from tomorrow's pass over this shift above.
+    return false;
+  }
+  const opens = toMinutes(today.opens_at);
+  const closes = today.closes_at === "24:00" || today.closes_at === "00:00" ? 1440 : toMinutes(today.closes_at);
+  return minutes >= opens && minutes < closes && closes - minutes <= CLOSING_SOON_MINUTES;
+}

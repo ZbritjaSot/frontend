@@ -14,6 +14,7 @@ import {
   toPayload,
   weekErrors,
   withDayMode,
+  isClosingSoon,
 } from "@/lib/openingHours";
 
 const day = (opens_at: string | null, closes_at: string | null, is_closed = false) => ({
@@ -164,5 +165,26 @@ describe("typed times", () => {
     expect(completeTime("")).toBe("");
     expect(completeTime("25:00")).toBe("25:00");
     expect(normalizeWeek([day("08:00", "00:00")])[0]!.closes_at).toBe("24:00");
+  });
+});
+
+describe("isClosingSoon", () => {
+  const week = (opens: string, closes: string) =>
+    [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_closed: false, opens_at: opens, closes_at: closes }));
+  // 2026-12-02 is a Wednesday; winter, so Kosovo is UTC+1.
+  const at = (hhmm: string) => new Date(`2026-12-02T${hhmm}:00+01:00`);
+  it("shows only in the last hour while open", () => {
+    const days = week("08:00", "22:00");
+    expect(isClosingSoon(days, at("20:59"))).toBe(false);
+    expect(isClosingSoon(days, at("21:00"))).toBe(true);
+    expect(isClosingSoon(days, at("21:59"))).toBe(true);
+    expect(isClosingSoon(days, at("22:00"))).toBe(false);
+    expect(isClosingSoon(days, at("07:30"))).toBe(false);
+  });
+  it("handles overnight shifts after midnight", () => {
+    const days = week("18:00", "02:00");
+    expect(isClosingSoon(days, at("23:30"))).toBe(false);
+    expect(isClosingSoon(days, at("01:30"))).toBe(true);
+    expect(isClosingSoon(days, at("02:00"))).toBe(false);
   });
 });
