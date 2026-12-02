@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationSettingsPanel } from "@/features/notifications/NotificationSettingsPanel";
 import { AccountProfilePanel } from "@/features/auth/AccountProfilePanel";
 import { panelLead } from "@/lib/ui";
 
@@ -15,6 +16,7 @@ export function AdminProfilePanel() {
           roleLabel="Administrator"
         />
       </div>
+      <NotificationSettingsPanel />
     </div>
   );
 }

@@ -44,6 +44,7 @@ export const PhotoCameraOutlinedIcon = make("camera");
 export const PersonOutlinedIcon = make("user");
 export const PendingActionsIcon = make("clock");
 export const MailOutlinedIcon = make("mail");
+export const NotificationsOutlinedIcon = make("bell");
 export const LightModeIcon = make("sun");
 export const KeyboardArrowDownIcon = make("chevron-down");
 export const DashboardIcon = make("dashboard");

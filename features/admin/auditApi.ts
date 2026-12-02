@@ -34,7 +34,10 @@ export type AuditAction =
   | "city_renamed"
   | "section_titles"
   | "price_reports_resolved"
-  | "price_reports_dismissed";
+  | "price_reports_dismissed"
+  | "notification_sent"
+  | "notification_scheduled"
+  | "notification_cancelled";
 
 export type AuditLog = {
   id: string;

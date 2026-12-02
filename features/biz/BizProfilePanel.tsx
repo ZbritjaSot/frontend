@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationSettingsPanel } from "@/features/notifications/NotificationSettingsPanel";
 import { EditOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useId } from "react";
@@ -130,21 +131,24 @@ export function BizProfilePanel() {
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("tab");
-  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "galeria" || requested === "deget"
+  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "galeria" || requested === "deget" || requested === "njoftimet"
     ? requested
     : "biznesi";
 
-  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "galeria" | "deget") {
+  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "galeria" | "deget" | "njoftimet") {
     router.replace(next === "biznesi" ? "/biz/profile" : `/biz/profile?tab=${next}`);
   }
 
   if (manager) {
     return (
-      <div className="rounded-2xl border border-line">
-        <AccountProfilePanel
-          passwordHref="/biz/profile/password"
-          roleLabel="Menaxher"
-        />
+      <div>
+        <div className="rounded-2xl border border-line">
+          <AccountProfilePanel
+            passwordHref="/biz/profile/password"
+            roleLabel="Menaxher"
+          />
+        </div>
+        <NotificationSettingsPanel />
       </div>
     );
   }
@@ -183,6 +187,7 @@ export function BizProfilePanel() {
     ["llogaria", "Llogaria"],
     ["galeria", "Galeria"],
     ["deget", "Degët"],
+    ["njoftimet", "Njoftimet"],
   ] as const;
 
   return (
@@ -309,6 +314,7 @@ export function BizProfilePanel() {
       </section>
       ) : null}
       {section === "deget" && business ? <BranchPanel mode="biz" business={business} /> : null}
+      {section === "njoftimet" ? <NotificationSettingsPanel mobileNote /> : null}
       </TabPanel>
     </div>
   );

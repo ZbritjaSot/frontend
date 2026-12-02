@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { DashboardIcon, DescriptionOutlinedIcon, LocalOfferIcon, PendingActionsIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import {
@@ -116,6 +117,7 @@ export function BizDashboardShell({ children }: { children: ReactNode }) {
         label="Menaxher"
         nav={nav}
         showLogout
+        headerAction={<NotificationBell settingsHref="/biz/profile" />}
         identity={identity}
         // ManagerShopSwitcher is built but hidden: no manager screen reads the acting shop yet (see UX-037).
         // Re-enable with identityExtra={<ManagerShopSwitcher />} once one does.
@@ -150,6 +152,7 @@ export function BizDashboardShell({ children }: { children: ReactNode }) {
       area="biz"
       nav={nav}
       showLogout
+      headerAction={<NotificationBell settingsHref="/biz/profile?tab=njoftimet" />}
       // The identity block already shows the business name; no separate "Dyqani aktiv" row.
       identity={identity}
     >

@@ -1,6 +1,7 @@
 "use client";
 
-import { AccountTreeOutlinedIcon, AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, FlagOutlinedIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { AccountTreeOutlinedIcon, AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, FlagOutlinedIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, SendOutlinedIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
@@ -80,6 +81,12 @@ const baseNav: DashboardNavItem[] = [
     group: "Rritja",
   },
   {
+    href: "/admin/notifications",
+    label: "Dërgo njoftime",
+    icon: <SendOutlinedIcon fontSize="small" />,
+    group: "Rritja",
+  },
+  {
     href: "/admin/subscriptions",
     label: "Abonimet",
     icon: <PaymentsIcon fontSize="small" />,
@@ -129,6 +136,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
       area="admin"
       nav={nav}
       showLogout
+      headerAction={<NotificationBell settingsHref="/admin/profile" />}
       identity={
         user ? { name: user.name?.trim() || user.email, roleLabel: "Administrator" } : undefined
       }

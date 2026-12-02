@@ -256,7 +256,7 @@ function AllHoursCard({ on, disabled, onToggle }: { on: boolean; disabled: boole
   );
 }
 
-function Switch({
+export function Switch({
   checked,
   disabled = false,
   onChange,

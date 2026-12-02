@@ -48,6 +48,9 @@ const actionCopy: Record<AuditAction, string> = {
   section_titles: "Ndryshoi titujt e seksioneve",
   price_reports_resolved: "Zgjidhi raportimet e çmimit",
   price_reports_dismissed: "Hodhi poshtë raportimet e çmimit",
+  notification_sent: "Dërgoi një njoftim",
+  notification_scheduled: "Planifikoi një njoftim",
+  notification_cancelled: "Anuloi një njoftim",
 };
 
 const importanceCopy: Record<AuditImportance, string> = {

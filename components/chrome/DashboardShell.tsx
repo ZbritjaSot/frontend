@@ -40,6 +40,8 @@ type DashboardShellProps = PropsWithChildren<{
   identity?: DashboardIdentity;
   /** Extra rows in the identity block, e.g. the active shop or the shop switcher. */
   identityExtra?: ReactNode;
+  /** Shown beside the logo on desktop and beside the menu button on mobile (the notification bell). */
+  headerAction?: ReactNode;
 }>;
 
 export type DashboardIdentity = {
@@ -107,6 +109,7 @@ export function DashboardShell({
   logoutRedirectTo,
   identity,
   identityExtra,
+  headerAction,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -212,19 +215,22 @@ export function DashboardShell({
           </div>
         </Link>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="inline-flex size-11 cursor-pointer appearance-none items-center justify-center rounded-lg border border-line bg-transparent text-ink hover:border-accent/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          aria-expanded={menuOpen}
-          aria-controls="dash-nav"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="sr-only">
-            {menuOpen ? "Mbyll menynë" : "Hap menynë"}
-          </span>
-          {menuOpen ? <CloseIcon /> : <MenuIcon />}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {isDesktop ? null : headerAction}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="inline-flex size-11 cursor-pointer appearance-none items-center justify-center rounded-lg border border-line bg-transparent text-ink hover:border-accent/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            aria-expanded={menuOpen}
+            aria-controls="dash-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="sr-only">
+              {menuOpen ? "Mbyll menynë" : "Hap menynë"}
+            </span>
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        </div>
       </header>
 
       {menuOpen ? (
@@ -246,20 +252,23 @@ export function DashboardShell({
           menuOpen ? "translate-x-0" : "-translate-x-[105%]"
         }`}
       >
-        <Link
-          href={homeHref}
-          className={`hidden min-w-0 shrink-0 items-center gap-3 rounded-lg lg:flex ${focusRing}`}
-          aria-label={`${areaLabel} — paneli`}
-          tabIndex={drawerClosed ? -1 : undefined}
-        >
-          <LogoMark size={32} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <Wordmark className="text-[1.05rem]" />
-            <span className="text-kicker text-accent-fg uppercase">
-              {areaLabel}
-            </span>
-          </div>
-        </Link>
+        <div className="hidden shrink-0 items-center justify-between gap-3 lg:flex">
+          <Link
+            href={homeHref}
+            className={`flex min-w-0 items-center gap-3 rounded-lg ${focusRing}`}
+            aria-label={`${areaLabel} — paneli`}
+            tabIndex={drawerClosed ? -1 : undefined}
+          >
+            <LogoMark size={32} />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <Wordmark className="text-[1.05rem]" />
+              <span className="text-kicker text-accent-fg uppercase">
+                {areaLabel}
+              </span>
+            </div>
+          </Link>
+          {isDesktop ? headerAction : null}
+        </div>
 
         <nav
           className="flex min-h-32 flex-1 flex-col gap-1.5 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
