@@ -13,7 +13,7 @@ export function NotFoundRecovery() {
       <div role="search">
         <DiscoverForm basePath="/oferta" categories={[]} showCategories={false} catalog />
       </div>
-      <nav aria-label="Lidhje të shpejta" className="flex flex-wrap gap-x-5 gap-y-2">
+      <nav aria-label="Link-e të shpejta" className="flex flex-wrap gap-x-5 gap-y-2">
         {links.map((link) => (
           <Link
             key={link.href}

@@ -11,5 +11,5 @@ export const priceReportSchema = z.object({
     .min(1, "Shkruaj çfarë nuk shkon me çmimin.")
     .min(PRICE_REPORT_MIN, `Shkruaj të paktën ${PRICE_REPORT_MIN} shkronja.`)
     .max(PRICE_REPORT_MAX, `Mesazhi mund të ketë deri në ${PRICE_REPORT_MAX} shkronja.`)
-    .refine((value) => !/(https?:\/\/|www\.)/i.test(value), "Mesazhi nuk mund të përmbajë lidhje."),
+    .refine((value) => !/(https?:\/\/|www\.)/i.test(value), "Mesazhi nuk mund të përmbajë link-e."),
 });

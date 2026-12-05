@@ -33,9 +33,9 @@ const copy: Record<
     message: "Dyqani merr përsëri emailin që fjalëkalimi u ndryshua. Fjalëkalimi nuk ndërrohet.",
   },
   password_reset: {
-    label: "Rivendosja",
-    title: "Ridërgo lidhjen e rivendosjes?",
-    message: "Dyqani merr një lidhje të re. E vjetra nuk ruhet këtu.",
+    label: "Fjalëkalim i ri",
+    title: "Ridërgo link-un për fjalëkalim të ri?",
+    message: "Dyqani merr një link të ri. I vjetri nuk ruhet këtu.",
   },
   subscription_recorded: {
     label: "Abonimi",

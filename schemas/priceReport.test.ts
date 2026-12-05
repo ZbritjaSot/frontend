@@ -16,6 +16,6 @@ describe("priceReportSchema", () => {
     expect(firstError("   ")).toBe("Shkruaj çfarë nuk shkon me çmimin.");
     expect(firstError("gabim")).toBe("Shkruaj të paktën 10 shkronja.");
     expect(firstError("a".repeat(501))).toBe("Mesazhi mund të ketë deri në 500 shkronja.");
-    expect(firstError("Shiko www.spam.example tani")).toBe("Mesazhi nuk mund të përmbajë lidhje.");
+    expect(firstError("Shiko www.spam.example tani")).toBe("Mesazhi nuk mund të përmbajë link-e.");
   });
 });

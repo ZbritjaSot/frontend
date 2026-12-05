@@ -2,7 +2,7 @@ import { button } from "@/lib/ui";
 
 export function OfflineNote({
   onRetry,
-  title = "Nuk ka lidhje",
+  title = "Nuk ka lidhje interneti",
   body = "Kontrollo internetin dhe provo përsëri.",
 }: {
   onRetry: () => void;

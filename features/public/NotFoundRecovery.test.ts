@@ -25,7 +25,7 @@ function expectRecovery() {
   expect(form?.getAttribute("method")?.toLowerCase()).toBe("get");
   expect(form?.querySelector("input[name='q']")).toBeTruthy();
 
-  const nav = screen.getByRole("navigation", { name: "Lidhje të shpejta" });
+  const nav = screen.getByRole("navigation", { name: "Link-e të shpejta" });
   expect(nav.querySelector("a[href='/oferta']")?.textContent).toBe("Ofertat");
   expect(nav.querySelector("a[href='/fletushka']")?.textContent).toBe("Fletushkat");
   expect(nav.querySelector("a[href='/biznese']")?.textContent).toBe("Partnerët");
@@ -46,7 +46,7 @@ describe("NotFoundRecovery", () => {
     expect(field?.className).toContain("h-11");
     expect(field?.className).toContain("placeholder:text-muted/70");
 
-    const nav = screen.getByRole("navigation", { name: "Lidhje të shpejta" });
+    const nav = screen.getByRole("navigation", { name: "Link-e të shpejta" });
     for (const link of nav.querySelectorAll("a")) {
       expect(link.className).toContain("hover:underline");
       expect(link.className).toContain("text-ink");

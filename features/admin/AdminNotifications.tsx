@@ -66,7 +66,7 @@ const platformChoices: { id: NotificationPlatform | null; label: string }[] = [
 ];
 
 const linkChoices: { id: LinkKind; label: string }[] = [
-  { id: "none", label: "Pa lidhje" },
+  { id: "none", label: "Pa link" },
   { id: "offers", label: "Faqja e ofertave" },
   { id: "offer", label: "Një ofertë" },
   { id: "bundle", label: "Një fletushkë" },
@@ -445,7 +445,7 @@ export function AdminNotifications() {
       return;
     }
     if (link.kind !== "none" && link.kind !== "offers" && !("id" in link)) {
-      setFormError("Zgjidh çfarë hap njoftimi, ose zgjidh “Pa lidhje”.");
+      setFormError("Zgjidh çfarë hap njoftimi, ose zgjidh “Pa link”.");
       return;
     }
     if (later) {

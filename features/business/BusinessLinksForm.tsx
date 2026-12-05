@@ -47,7 +47,7 @@ export function BusinessLinksForm({
         whatsapp: blankToNull(whatsapp),
       });
     } catch (caught) {
-      setError(validationMessage(caught, "Nuk mundëm t’i ruajmë lidhjet."));
+      setError(validationMessage(caught, "Nuk mundëm t’i ruajmë link-et."));
     } finally {
       setBusy(false);
     }
@@ -59,7 +59,7 @@ export function BusinessLinksForm({
         <p className={`m-0 ${micro}`}>Website dhe rrjete</p>
         {readOnly ? (
           <p className="m-0 mt-1 text-sm text-muted">
-            Lidhjet menaxhohen te dyqani kryesor.
+            Link-et menaxhohen te dyqani kryesor.
           </p>
         ) : (
           <p className="m-0 mt-1 text-sm text-muted">
@@ -128,7 +128,7 @@ export function BusinessLinksForm({
       {!readOnly ? (
         <div className="flex justify-end">
           <button className={button()} type="submit" disabled={busy} aria-busy={busy}>
-            {busy ? "Duke u ruajtur…" : "Ruaj lidhjet"}
+            {busy ? "Duke u ruajtur…" : "Ruaj link-et"}
           </button>
         </div>
       ) : null}

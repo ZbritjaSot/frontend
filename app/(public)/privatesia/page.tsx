@@ -27,7 +27,7 @@ const points = [
   },
   {
     title: "Buletini",
-    body: "Nëse shkruan email-in te buletini, ruhet vetëm ajo adresë, që të dërgohen njoftime për oferta. Çdo letër ka një lidhje për t’u çregjistruar. Pas çregjistrimit nuk dërgohen letra të reja.",
+    body: "Nëse shkruan email-in te buletini, ruhet vetëm ajo adresë, që të dërgohen njoftime për oferta. Çdo letër ka një link për t’u çregjistruar. Pas çregjistrimit nuk dërgohen letra të reja.",
   },
   {
     title: "Harta",
