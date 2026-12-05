@@ -90,6 +90,14 @@ export function OfferDetail({ offer, related = [], recommended = [] }: OfferDeta
                   size="xl"
                 />
               </div>
+            ) : offer.discount_percent != null && offer.discount_percent > 0 ? (
+              // Percent-only offer (no price on the flyer): the discount takes the price slot.
+              <p className="mt-5 mb-0 flex flex-wrap items-baseline gap-x-2.5">
+                <span className="text-[clamp(2rem,4vw,2.8rem)] leading-none font-extrabold tabular-nums text-sale">
+                  -{offer.discount_percent}%
+                </span>
+                <span className="text-sm font-semibold text-muted">zbritje</span>
+              </p>
             ) : null}
             {saved > 0 ? (
               <p className="mt-3 mb-0 text-sm font-semibold">
