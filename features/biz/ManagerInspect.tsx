@@ -88,7 +88,12 @@ export function ManagerInspect({ id }: { id: string }) {
         ) : null}
       </div>
       {actionError ? <p className={`${panelLead} text-danger`}>{actionError}</p> : null}
-      <OfferBundleView bundle={bundle} showBusiness showHeading={false} />
+      <OfferBundleView
+        bundle={bundle}
+        showBusiness
+        showHeading={false}
+        imageDownloadPath={`/biz/review/${bundle.id}`}
+      />
       <ConfirmModal
         open={confirm}
         title="Aprovo fletushkën"

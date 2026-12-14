@@ -244,7 +244,11 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
         </p>
       ) : null}
 
-      <OfferBundleView bundle={bundle} showHeading={false} />
+      <OfferBundleView
+        bundle={bundle}
+        showHeading={false}
+        imageDownloadPath={`/admin/offer-bundles/${bundle.id}`}
+      />
 
       {bundle.status === "approved" || bundle.status === "taken_down" ? (
         <div className="mt-8 max-w-xl">

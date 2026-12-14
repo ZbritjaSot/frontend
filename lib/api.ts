@@ -15,6 +15,8 @@ export class ApiError extends Error {
 type ApiFetchOptions = RequestInit & {
   /** When true, send cookies and CSRF (Sanctum SPA). */
   auth?: boolean;
+  /** `blob` returns the raw file (image downloads); errors are still read as JSON. */
+  responseType?: "blob";
 };
 
 function readCookie(name: string): string | null {
@@ -54,7 +56,7 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const { auth = false, ...init } = options;
+  const { auth = false, responseType, ...init } = options;
   const method = (init.method ?? "GET").toUpperCase();
   const url = `${getApiUrl()}/api/v1${path.startsWith("/") ? path : `/${path}`}`;
 
@@ -103,6 +105,10 @@ export async function apiFetch<T>(
 
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  if (responseType === "blob") {
+    return (await response.blob()) as T;
   }
 
   return (await response.json()) as T;

@@ -42,6 +42,7 @@ export const icons = {
   "alert-circle": [{ d: "M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 7.5v5M12 16h.01", detail: true }],
   "dashboard": [{ d: "M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z", detail: true }],
   "payments": [{ d: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h18M7 15h3", detail: true }],
+  "download": [{ d: "M12 4v11M7 10l5 5 5-5M5 20h14", detail: true }],
   "external": [{ d: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", detail: true }],
   "book": [{ d: "M12 6.5C10.5 5 8 4.5 4 4.5V18c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2V4.5c-4 0-6.5.5-8 2zM12 6.5V20", detail: true }],
   "logout": [{ d: "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M16 8l4 4-4 4M20 12H9", detail: true }],
