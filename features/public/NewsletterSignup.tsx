@@ -47,12 +47,12 @@ export function NewsletterSignup({ variant }: { variant: "footer" | "home" }) {
 
   return (
     <form
-      className={compact ? "flex flex-wrap items-center gap-x-3 gap-y-2" : "grid gap-2.5"}
+      className={compact ? "grid gap-3" : "grid gap-2.5"}
       onSubmit={onSubmit}
       noValidate
     >
-      {compact && !done ? (
-        <p className="m-0 text-sm font-bold tracking-[-0.02em] text-ivory">
+      {compact ? (
+        <p className="m-0 text-xs font-bold tracking-[0.12em] text-ivory/50 uppercase">
           ZbritjaSot në inbox
         </p>
       ) : null}
@@ -70,11 +70,11 @@ export function NewsletterSignup({ variant }: { variant: "footer" | "home" }) {
         <div
           className={
             compact
-              ? "flex w-full min-w-0 items-center gap-2 sm:w-auto sm:max-w-sm"
+              ? "flex w-full min-w-0 items-center gap-2"
               : "flex flex-col gap-2 sm:flex-row sm:items-center"
           }
         >
-          <label className={compact ? "min-w-0 flex-1 sm:w-52 sm:flex-none" : "min-w-0 flex-1"}>
+          <label className="min-w-0 flex-1">
             <span className="sr-only">Email</span>
             <input
               className={input({ size: "md", shape: "pill", tone: "inverse" })}
@@ -108,7 +108,7 @@ export function NewsletterSignup({ variant }: { variant: "footer" | "home" }) {
         </div>
       ) : null}
       {done ? null : (
-        <p className="m-0 w-full text-sm leading-relaxed text-ivory/75">
+        <p className={`m-0 w-full leading-relaxed ${compact ? "text-xs text-ivory/60" : "text-sm text-ivory/75"}`}>
           Duke u abonuar pranon{" "}
           <Link
             href="/privatesia"
