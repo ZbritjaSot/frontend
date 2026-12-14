@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CampaignPoster } from "@/features/public/CampaignPoster";
+import { CampaignGrid } from "@/features/public/CampaignPoster";
 import { Band, EmptyNote, SectionHeading } from "@/features/public/Frame";
 import { OfflineNote } from "@/features/public/OfflineNote";
 import { ProductPoster } from "@/features/public/ProductPoster";
@@ -111,13 +111,7 @@ export function FavoritesView() {
       {flyers.length > 0 ? (
         <section className="mt-12">
           <SectionHeading title="Fletushkat" />
-          <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
-            {flyers.map((folder) => (
-              <li key={folder.id} className="min-w-0">
-                <CampaignPoster folder={folder} layout="card" />
-              </li>
-            ))}
-          </ul>
+          <CampaignGrid folders={flyers} />
         </section>
       ) : null}
 

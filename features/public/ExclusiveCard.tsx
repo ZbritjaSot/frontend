@@ -5,6 +5,7 @@ import {
   exclusiveMedia,
   exclusiveShell,
 } from "@/features/public/exclusiveChrome";
+import { FlyerPage } from "@/features/public/FlyerPage";
 import { flyerPhoto } from "@/features/public/flyerPhoto";
 import { DiscountRail } from "@/features/public/price";
 import { ProductVisual, ShopLogo } from "@/features/public/visuals";
@@ -44,17 +45,25 @@ export function ExclusiveCard({
     >
       <span className={`${exclusiveShell.tile} ${layout === "tile" ? "h-full" : ""}`}>
         <span className={`relative ${exclusiveMedia}`}>
-          <ProductVisual
-            fill
-            eager={layout === "rail"}
-            wash="plain"
-            name={meta.imageName}
-            imageUrl={meta.thumbUrl}
-            sizes={layout === "rail" ? "256px" : "(max-width: 1024px) 50vw, 280px"}
-          />
-          {meta.percent != null && meta.percent > 0 ? (
-            <DiscountRail percent={meta.percent} size="lg" />
-          ) : null}
+          {item.kind === "flyer" ? (
+            <span className="absolute inset-0 grid place-items-center p-3">
+              <FlyerPage folder={item.flyer} eager={layout === "rail"} sizes="240px" className="!w-[86%]" />
+            </span>
+          ) : (
+            <>
+            <ProductVisual
+              fill
+              eager={layout === "rail"}
+              wash="plain"
+              name={meta.imageName}
+              imageUrl={meta.thumbUrl}
+              sizes={layout === "rail" ? "256px" : "(max-width: 1024px) 50vw, 280px"}
+            />
+            {meta.percent != null && meta.percent > 0 ? (
+              <DiscountRail percent={meta.percent} size="lg" />
+            ) : null}
+            </>
+          )}
           <span className="absolute top-3 right-3 z-10">
             <FavoriteButton
               kind={meta.favoriteKind}

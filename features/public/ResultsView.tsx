@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CatalogFilters } from "@/features/public/CatalogFilters";
 import { CatalogStream } from "@/features/public/CatalogStream";
-import { CampaignGrid, CampaignPoster, CampaignRail } from "@/features/public/CampaignPoster";
+import { CampaignGrid, CampaignRail } from "@/features/public/CampaignPoster";
 import { DiscoverForm } from "@/features/public/DiscoverForm";
 import { FilterChips } from "@/features/public/FilterChips";
 import { Band, EmptyNote, Pager, SectionHeading } from "@/features/public/Frame";
@@ -227,9 +227,8 @@ export function ResultsView({
       ) : null}
 
       {!catalogue && showFlyerGrid && folders.length > 0 ? (
-        <div className="mt-12 grid gap-4">
-          <CampaignPoster folder={folders[0]} layout="feature" eager={page === 1} />
-          <CampaignGrid folders={folders.slice(1)} />
+        <div className="mt-12">
+          <CampaignGrid folders={folders} eagerCount={page === 1 ? 2 : 0} />
         </div>
       ) : null}
 

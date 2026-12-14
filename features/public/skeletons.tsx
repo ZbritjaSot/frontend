@@ -1,4 +1,4 @@
-import { CAMPAIGN_GRID_COLUMNS } from "@/features/public/campaignGrid";
+import { CAMPAIGN_GRID_COLUMNS, CAMPAIGN_HOME_GRID_COLUMNS } from "@/features/public/campaignGrid";
 
 /** Same shell as `Frame`: max-w-7xl with the page gutters. */
 const frame = "mx-auto w-full max-w-7xl px-5 sm:px-8";
@@ -62,8 +62,11 @@ export function HomePageSkeleton() {
       </div>
       <div className={`${frame} mt-10`}>
         <Bone className="h-8 w-40" />
-        <Bone className="mt-4 h-36 w-full rounded-2xl" />
-        <Bone className="mt-3 h-24 w-full rounded-2xl" />
+        <div className={`mt-4 grid gap-3 sm:gap-4 ${CAMPAIGN_HOME_GRID_COLUMNS}`}>
+          {Array.from({ length: 5 }, (_, index) => (
+            <Bone key={index} className={`aspect-[1000/1414] w-full rounded-xl ${index >= 2 ? "hidden sm:block" : ""}`} />
+          ))}
+        </div>
       </div>
       <div className={`${frame} mt-10 flex gap-3 overflow-hidden`}>
         <Bone className="h-[4.5rem] w-[17.5rem] shrink-0 rounded-lg" />
@@ -122,13 +125,13 @@ export function FlyerCatalogueSkeleton() {
         <Bone className="h-11 w-32 rounded-full" />
         <Bone className="h-11 w-36 rounded-full" />
       </div>
-      <Bone className="mt-8 h-44 w-full rounded-2xl" />
-      <div className={`mt-4 grid gap-4 ${CAMPAIGN_GRID_COLUMNS}`}>
-        {Array.from({ length: 6 }, (_, index) => (
-          <Bone
-            key={index}
-            className={`h-32 w-full rounded-2xl sm:h-40 ${index >= 2 ? "hidden sm:block" : ""}`}
-          />
+      <div className={`mt-8 grid gap-x-3 gap-y-7 sm:gap-x-4 ${CAMPAIGN_GRID_COLUMNS}`}>
+        {Array.from({ length: 10 }, (_, index) => (
+          <div key={index} className={`grid gap-2 ${index >= 4 ? "hidden sm:grid" : ""}`}>
+            <Bone className="aspect-[1000/1414] w-full rounded-xl" />
+            <Bone className="h-4 w-2/3" />
+            <Bone className="h-3 w-1/2 rounded-full" />
+          </div>
         ))}
       </div>
     </div>
@@ -230,8 +233,8 @@ export function FlyerDetailSkeleton() {
       <div className="bg-forest text-ivory">
         <div className={`${frame} py-8 sm:py-12`}>
           <Bone className="h-4 w-56 max-w-full bg-white/15" />
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-14">
-            <Bone className="aspect-[16/10] w-full rounded-hero bg-white/10" />
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[26rem_minmax(0,1fr)] lg:gap-14">
+            <Bone className="mx-auto aspect-[1000/1414] w-full max-w-[22rem] rounded-[3px] bg-white/10 lg:max-w-[26rem]" />
             <div className="grid min-w-0 gap-3">
               <Bone className="h-12 w-4/5 bg-white/15" />
               <Bone className="h-4 w-2/3 bg-white/15" />

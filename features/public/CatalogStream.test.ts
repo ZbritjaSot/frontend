@@ -25,7 +25,6 @@ vi.mock("@/features/public/ProductPoster", () => ({
 }));
 vi.mock("@/features/public/CampaignPoster", () => ({
   CampaignGrid: () => createElement("div", { "data-testid": "campaign-grid" }),
-  CampaignPoster: () => createElement("div", { "data-testid": "campaign-feature" }),
 }));
 
 type ObserverCallback = (entries: Pick<IntersectionObserverEntry, "isIntersecting">[]) => void;

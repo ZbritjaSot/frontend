@@ -22,8 +22,8 @@ vi.mock("@/features/public/ProductPoster", () => ({
     createElement("div", { "data-testid": "offer" }, offer.name),
 }));
 vi.mock("@/features/public/CampaignPoster", () => ({
-  CampaignPoster: ({ folder }: { folder: { id: string; title: string } }) =>
-    createElement("div", { "data-testid": "flyer" }, folder.title),
+  CampaignGrid: ({ folders }: { folders: { id: string; title: string }[] }) =>
+    folders.map((folder) => createElement("div", { key: folder.id, "data-testid": "flyer" }, folder.title)),
 }));
 
 const offersBatch = vi.fn();

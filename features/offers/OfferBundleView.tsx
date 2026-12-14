@@ -118,8 +118,8 @@ export function OfferBundleView({
       ) : null}
 
       {imageDownloadPath && bundle.image ? (
-        <figure className="relative m-0 mb-6 aspect-[5/2] w-full max-w-xl overflow-hidden rounded-2xl bg-sunken">
-          <Image src={bundle.image.detail_url} alt="Imazhi i fletushkës" fill unoptimized className="object-cover" sizes="576px" />
+        <figure className="relative m-0 mb-6 aspect-[1000/1414] w-full max-w-xs overflow-hidden rounded-lg bg-sunken">
+          <Image src={bundle.image.detail_url} alt="Imazhi i fletushkës" fill unoptimized className="object-contain" sizes="320px" />
           <DownloadImageButton
             path={`${imageDownloadPath}/image/download`}
             name={bundle.title}

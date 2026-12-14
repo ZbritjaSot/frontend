@@ -72,12 +72,12 @@ describe("loading skeletons", () => {
     render(createElement(FlyerDetailSkeleton));
     const root = screen.getByLabelText("Duke ngarkuar fletushkën");
     const grid = [...root.querySelectorAll("div")].find((node) =>
-      node.className.includes("lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"),
+      node.className.includes("lg:grid-cols-[26rem_minmax(0,1fr)]"),
     );
     expect(grid?.className).toContain("lg:gap-14");
-    const hero = bones(root).find((node) => tokens(node.className).includes("rounded-hero"));
+    const hero = bones(root).find((node) => tokens(node.className).includes("aspect-[1000/1414]"));
     expect(tokens(hero?.className ?? "")).toEqual(
-      expect.arrayContaining(["aspect-[16/10]", "rounded-hero"]),
+      expect.arrayContaining(["aspect-[1000/1414]"]),
     );
   });
 
@@ -94,13 +94,13 @@ describe("loading skeletons", () => {
     expect(cardTokens).not.toContain("animate-pulse");
   });
 
-  it("lays the flyer catalogue skeleton out in the same 1/2/3 columns as the real grid", () => {
+  it("lays the flyer catalogue skeleton out in the same 2/3/4/5 columns as the real grid", () => {
     render(createElement(FlyerCatalogueSkeleton));
     const root = screen.getByLabelText("Duke ngarkuar fletushkat");
     const grid = [...root.querySelectorAll("div")].find((node) =>
-      node.className.includes("xl:grid-cols-3"),
+      node.className.includes("xl:grid-cols-5"),
     );
-    expect(grid?.className).toContain("sm:grid-cols-2");
-    expect(grid?.children).toHaveLength(6);
+    expect(grid?.className).toContain("sm:grid-cols-3");
+    expect(grid?.children).toHaveLength(10);
   });
 });

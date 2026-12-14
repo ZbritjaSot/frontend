@@ -1,5 +1,4 @@
 import { formatDiscountPercent, formatEurFromCents } from "@/lib/format";
-import type { PublicFolder } from "@/types";
 
 /**
  * Four fixed families. -25% stays green and -26% is orange. `text` is
@@ -54,8 +53,7 @@ const railSize = {
   md: { height: "h-[28px]", text: "text-[13px]" },
   /**
    * Bumped up from md per PO: catalog cards, hero, offer detail, Exclusive
-   * cards, and every campaign/flyer layout ("feature"/"card"/"editorial"/
-   * "rail") — i.e. every prominent card, not just the first one in a grid.
+   * cards — i.e. every prominent offer card, not just the first one in a grid.
    */
   lg: { height: "h-[40px]", text: "text-[18px]" },
 } as const;
@@ -90,123 +88,6 @@ export function DiscountRail({
       aria-label={label}
     >
       {label}
-    </span>
-  );
-}
-
-/** Small deterministic PRNG (mulberry32) so server and client render the same colors. */
-function seededRandom(seed: string): () => number {
-  let state = 0;
-  for (let index = 0; index < seed.length; index += 1) {
-    state = (Math.imul(state, 31) + seed.charCodeAt(index)) | 0;
-  }
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/**
- * Rail for any flyer card: one colored block per discounted product (the same
- * rail as the homepage lead flyer), stable for a given flyer. Falls back to the
- * single band of the strongest discount when the list carries no per-item data.
- */
-export function FlyerRail({
-  folder,
-  size = "md",
-}: {
-  folder: Pick<PublicFolder, "id" | "discount_percents" | "lead_discount_percent">;
-  size?: keyof typeof railSize;
-}) {
-  const segments = discountSegments(
-    (folder.discount_percents ?? []).map((percent) => ({ discount_percent: percent })),
-    folder.id,
-  );
-
-  if (segments.length > 0) {
-    return <MultiDiscountRail segments={segments} size={size} />;
-  }
-
-  const percent = folder.lead_discount_percent ?? 0;
-  return percent > 0 ? <DiscountRail percent={percent} size={size} /> : null;
-}
-
-/**
- * 6-8 segments (clamped to the flyer's own item count) filling the rail,
- * each randomly assigned one of the PO-approved bands actually present
- * among the flyer's own items — never invented. Unlike the previous
- * round-robin version, this does not avoid repeating a color on adjacent
- * segments (PO request); the caller is responsible for memoizing the
- * result if it needs to stay stable across re-renders of the same data
- * (see `CampaignSection`).
- */
-export function discountSegments(
-  items: { discount_percent?: number | null }[],
-  seed?: string,
-): { from: string; to: string }[] {
-  const percents = items
-    .map((item) => item.discount_percent)
-    .filter(
-      (percent): percent is number =>
-        typeof percent === "number" && Number.isFinite(percent) && percent > 0,
-    );
-
-  if (percents.length === 0) {
-    return [];
-  }
-
-  const presentBands = DISCOUNT_BANDS.filter((band, index) => {
-    const floor = index === 0 ? 0 : DISCOUNT_BANDS[index - 1].max;
-    return percents.some((percent) => percent > floor && percent <= band.max);
-  });
-
-  const length = Math.min(8, Math.max(6, percents.length));
-
-  const random = seed === undefined ? Math.random : seededRandom(seed);
-
-  return Array.from({ length }, () => {
-    const band = presentBands[Math.floor(random() * presentBands.length)];
-    return { from: band.from, to: band.to };
-  });
-}
-
-/**
- * Lead-flyer-only rail (homepage "Fletushkat" first card): 6-8 flat color
- * blocks, each randomly one of the discount bands actually present among
- * the flyer's own items (from `discountSegments`), flush against each
- * other with no gaps. Same height/position as `DiscountRail` at the same
- * `size`, each segment a flat band color like `DiscountRail` — only what
- * fills the rail changes. No text/percentage inside any segment;
- * every other flyer's rail is untouched.
- */
-export function MultiDiscountRail({
-  segments,
-  size = "lg",
-}: {
-  segments: { from: string; to: string }[];
-  size?: keyof typeof railSize;
-}) {
-  if (segments.length === 0) {
-    return null;
-  }
-
-  const { height } = railSize[size];
-
-  return (
-    <span
-      className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-stretch ${height}`}
-      role="img"
-      aria-label={`Zbritje në ${segments.length} ${segments.length === 1 ? "nivel" : "nivele"}`}
-    >
-      {segments.map((segment, index) => (
-        <span
-          key={`${segment.from}-${segment.to}-${index}`}
-          className="flex-1"
-          style={{ backgroundColor: segment.from }}
-        />
-      ))}
     </span>
   );
 }

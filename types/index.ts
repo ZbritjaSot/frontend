@@ -238,7 +238,7 @@ export type PublicFolder = {
     thumb_url: string;
     detail_url: string;
   } | null;
-  /** Dedicated landscape image. Falls back to `cover` when empty. */
+  /** Dedicated portrait flyer page. Falls back to `cover` when empty. */
   image?: {
     thumb_url: string;
     detail_url: string;
@@ -283,7 +283,7 @@ export type OfferBundle = {
   /** Admin only: who hid it. */
   hidden_by?: { id: string; name: string; email: string } | null;
   cover_gallery_image_id?: string | null;
-  /** Dedicated landscape image. Falls back to a product photo when empty. */
+  /** Dedicated portrait flyer page. Falls back to a product photo when empty. */
   image?: {
     thumb_url: string;
     detail_url: string;
