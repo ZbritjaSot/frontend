@@ -15,7 +15,6 @@ import { updateBizLinks } from "@/features/biz/api";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
-import { BizGallery } from "@/features/gallery/BizGallery";
 import { LogoField } from "@/features/gallery/LogoField";
 import { deleteBizLogo, uploadBizLogo } from "@/features/gallery/api";
 import { useMe } from "@/hooks/useAuth";
@@ -131,11 +130,11 @@ export function BizProfilePanel() {
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("tab");
-  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "galeria" || requested === "deget" || requested === "njoftimet"
+  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "deget" || requested === "njoftimet"
     ? requested
     : "biznesi";
 
-  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "galeria" | "deget" | "njoftimet") {
+  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "deget" | "njoftimet") {
     router.replace(next === "biznesi" ? "/biz/profile" : `/biz/profile?tab=${next}`);
   }
 
@@ -185,7 +184,6 @@ export function BizProfilePanel() {
     ["orari", "Orari"],
     ["abonimi", "Abonimi"],
     ["llogaria", "Llogaria"],
-    ["galeria", "Galeria"],
     ["deget", "Degët"],
     ["njoftimet", "Njoftimet"],
   ] as const;
@@ -303,15 +301,6 @@ export function BizProfilePanel() {
 
       {section === "llogaria" ? (
         <AccountProfilePanel passwordHref="/biz/profile/password" />
-      ) : null}
-      {section === "galeria" ? (
-      <section className="py-5">
-        <p className={`m-0 ${micro}`}>Galeria</p>
-        <p className="m-0 mt-2 mb-4 text-sm leading-relaxed text-muted">
-          Fotot që mund të zgjidhen te produktet e një fletushke.
-        </p>
-        <BizGallery />
-      </section>
       ) : null}
       {section === "deget" && business ? <BranchPanel mode="biz" business={business} /> : null}
       {section === "njoftimet" ? <NotificationSettingsPanel mobileNote /> : null}

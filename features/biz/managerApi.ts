@@ -75,27 +75,6 @@ export async function fetchManagerCompanyShops(businessId: string): Promise<Comp
   return payload.data;
 }
 
-export async function fetchManagerGallery(
-  businessId: string,
-  params?: { q?: string; page?: number; per_page?: number },
-): Promise<Paginated<OfferImage>> {
-  const qs = new URLSearchParams();
-  if (params?.q?.trim()) {
-    qs.set("q", params.q.trim());
-  }
-  if (params?.page && params.page > 1) {
-    qs.set("page", String(params.page));
-  }
-  if (params?.per_page) {
-    qs.set("per_page", String(params.per_page));
-  }
-  const query = qs.toString();
-  return apiFetch<Paginated<OfferImage>>(
-    `/biz/review/companies/${businessId}/gallery${query ? `?${query}` : ""}`,
-    { auth: true },
-  );
-}
-
 export async function uploadManagerGallery(
   businessId: string,
   file: File,

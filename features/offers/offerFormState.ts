@@ -126,7 +126,7 @@ export function sameIds(a: readonly string[], b: readonly string[]): boolean {
 /** Server-only row checks, in the form's language. Anything else is shown as sent. */
 const SERVER_MESSAGES: Record<string, string> = {
   "Choose a photo from this shop or the ZbritjaSot gallery.":
-    "Zgjidh një foto nga galeria jote ose nga galeria ZbritjaSot.",
+    "Ngarko një foto ose zgjidh nga galeria ZbritjaSot.",
   "Choose at least one category.": "Zgjidh të paktën një kategori.",
   "Enter a valid http or https URL.": "Shkruaj një link të vlefshëm http ose https.",
   "Price is too high.": "Çmimi është shumë i lartë.",

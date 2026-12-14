@@ -93,7 +93,7 @@ describe("mapServerOfferErrors", () => {
     expect(errors).not.toBeNull();
     expect(errors?.count).toBe(4);
     expect(errors?.items[3]).toEqual({
-      other: "Zgjidh një foto nga galeria jote ose nga galeria ZbritjaSot.",
+      other: "Ngarko një foto ose zgjidh nga galeria ZbritjaSot.",
     });
     expect(errors?.items[4]).toEqual({
       purchase_url: "Shkruaj një link të vlefshëm http ose https.",

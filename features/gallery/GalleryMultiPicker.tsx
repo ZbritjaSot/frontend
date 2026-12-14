@@ -30,8 +30,8 @@ export type GalleryMultiPick = {
 
 /**
  * Pick many gallery photos at once. Each picked photo becomes one product row
- * in the offer form, titled from the photo. Selection survives tab switches and
- * searches, and keeps the order photos were picked in.
+ * in the offer form, titled from the photo. Selection survives searches (and, for
+ * the admin, switching to the shop's own photos), and keeps the order of picking.
  */
 export function GalleryMultiPicker({
   open,
@@ -132,6 +132,7 @@ export function GalleryMultiPicker({
         </div>
       }
     >
+      {gallery === "admin" ? (
       <div className="mb-4 flex gap-1 border-b border-line" role="tablist">
         {sources.map((item) => {
           const active = source === item.id;
@@ -155,6 +156,7 @@ export function GalleryMultiPicker({
           );
         })}
       </div>
+      ) : null}
 
       <div className="grid gap-3">
         <form className="relative block" onSubmit={applySearch}>

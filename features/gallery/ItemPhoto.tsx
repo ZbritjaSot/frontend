@@ -8,7 +8,6 @@ import { Modal } from "@/components/ui/Modal";
 import { uploadManagerGallery } from "@/features/biz/managerApi";
 import { uploadAdminGallery, uploadBizGallery } from "@/features/gallery/api";
 import {
-  bizGalleryQueryKey,
   useGalleryPhotos,
   type GalleryAudience,
 } from "@/features/gallery/useGalleryPhotos";
@@ -16,8 +15,6 @@ import { DROP_HERE_LABEL, fileDropZoneClass, useFileDrop } from "@/hooks/useFile
 import { validationMessage } from "@/lib/api";
 import { button, fieldError, fieldLabel, input } from "@/lib/ui";
 import type { OfferImage } from "@/types";
-
-export { bizGalleryQueryKey };
 
 type PickerTab = "upload" | "mine" | "platform";
 
@@ -48,6 +45,8 @@ export function ItemPhoto({
   onClear: () => void;
 }) {
   const queryClient = useQueryClient();
+  /** Only the admin browses a shop's own photos; a business uploads or uses the ZbritjaSot gallery. */
+  const visibleTabs = gallery === "admin" ? tabs : tabs.filter((item) => item.id !== "mine");
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PickerTab>("upload");
@@ -122,19 +121,16 @@ export function ItemPhoto({
           : gallery === "admin" && businessId
             ? await uploadAdminGallery(businessId, file, cleanTitle)
             : await uploadBizGallery(file, cleanTitle);
-      await queryClient.invalidateQueries({
-        queryKey:
-          gallery === "manager" && businessId
-            ? (["biz", "review", "gallery", businessId] as const)
-            : gallery === "admin" && businessId
-              ? (["admin", "gallery", businessId] as const)
-              : bizGalleryQueryKey,
-      });
-      setPendingFile(null);
       onPick(image);
-      setTab("mine");
-      setSearch("");
-      setQ("");
+      if (gallery === "admin") {
+        await queryClient.invalidateQueries({ queryKey: ["admin", "gallery", businessId] });
+        setPendingFile(null);
+        setTab("mine");
+        setSearch("");
+        setQ("");
+      } else {
+        close();
+      }
     } catch (caught) {
       setError(validationMessage(caught, "Fotoja nuk u ngarkua."));
     } finally {
@@ -253,7 +249,7 @@ export function ItemPhoto({
         ) : null}
 
         <div className="mb-4 flex gap-1 border-b border-line">
-          {tabs.map((item) => {
+          {visibleTabs.map((item) => {
             const active = tab === item.id;
             return (
               <button
