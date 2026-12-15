@@ -5,7 +5,8 @@ export type AdminPermission =
   | "admins.manage"
   | "owners.set-password"
   | "managers.manage"
-  | "audit.view-privileged";
+  | "audit.view-privileged"
+  | "gallery.restore";
 
 export function isSuperAdmin(user: User | undefined | null): boolean {
   return !!user && (user.roles ?? []).includes("super_admin");

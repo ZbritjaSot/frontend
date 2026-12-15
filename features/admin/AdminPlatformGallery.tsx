@@ -19,6 +19,9 @@ import { BulkUploadStatus } from "@/features/gallery/BulkUploadStatus";
 import { titleFromFilename } from "@/features/gallery/titleFromFilename";
 import { DROP_HERE_LABEL, fileDropZoneClass, useFileDrop } from "@/hooks/useFileDrop";
 import { useBulkUpload } from "@/features/gallery/useBulkUpload";
+import { AdminGalleryTrash } from "@/features/admin/AdminGalleryTrash";
+import { useMe } from "@/hooks/useAuth";
+import { hasPermission } from "@/lib/permissions";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { validationMessage } from "@/lib/api";
 import {
@@ -49,6 +52,9 @@ function revokePreviews(photos: PendingPhoto[]) {
 
 export function AdminPlatformGallery() {
   const queryClient = useQueryClient();
+  const { data: me } = useMe();
+  const canRestore = hasPermission(me, "gallery.restore");
+  const [trashOpen, setTrashOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingPhotosRef = useRef<PendingPhoto[]>([]);
   const [query, setQuery] = useState("");
@@ -217,10 +223,21 @@ export function AdminPlatformGallery() {
           Foto të përbashkëta që bizneset mund t’i përdorin te ofertat.
         </p>
       </div>
-      <button className={button()} type="button" onClick={openCreate}>
-        <AddOutlinedIcon fontSize="small" />
-        Shto foto
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {canRestore ? (
+          <button
+            className={button({ variant: "secondary" })}
+            type="button"
+            onClick={() => setTrashOpen(true)}
+          >
+            Të fshirat
+          </button>
+        ) : null}
+        <button className={button()} type="button" onClick={openCreate}>
+          <AddOutlinedIcon fontSize="small" />
+          Shto foto
+        </button>
+      </div>
     </div>
   );
 
@@ -510,10 +527,13 @@ export function AdminPlatformGallery() {
         </form>
       </Modal>
 
+      {canRestore ? (
+        <AdminGalleryTrash open={trashOpen} onClose={() => setTrashOpen(false)} />
+      ) : null}
       <ConfirmModal
         open={pendingDelete !== null}
         title="Fshi foton?"
-        message="Ofertat që e përdorin këtë foto do të mbeten pa imazh. Skedari hiqet nga magazinimi."
+        message="Fotoja hiqet nga galeria dhe ofertat që e përdorin mbeten pa imazh. Skedari ruhet dhe një super admin mund ta rikthejë."
         danger
         confirmLabel="Fshi"
         pending={busy}

@@ -6,10 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { uploadAdminGallery, uploadBizGallery } from "@/features/gallery/api";
-import {
-  useGalleryPhotos,
-  type GalleryAudience,
-} from "@/features/gallery/useGalleryPhotos";
+import { useGalleryPhotos } from "@/features/gallery/useGalleryPhotos";
 import { DROP_HERE_LABEL, fileDropZoneClass, useFileDrop } from "@/hooks/useFileDrop";
 import { validationMessage } from "@/lib/api";
 import { button, fieldError, fieldLabel, input } from "@/lib/ui";
@@ -38,14 +35,15 @@ export function ItemPhoto({
   selectedId?: string | null;
   /** When set, photos come from that shop's gallery instead of the signed-in shop. */
   businessId?: string;
-  gallery?: GalleryAudience;
+  /** `biz`: direct upload only. `admin`: also browse the ZbritjaSot gallery and the shop's photos. */
+  gallery?: "biz" | "admin";
   disabled?: boolean;
   onPick: (image: OfferImage) => void;
   onClear: () => void;
 }) {
   const queryClient = useQueryClient();
-  /** Only the admin browses a shop's own photos; a business uploads or uses the ZbritjaSot gallery. */
-  const visibleTabs = gallery === "admin" ? tabs : tabs.filter((item) => item.id !== "mine");
+  /** Only the admin browses galleries; a business uploads directly. */
+  const visibleTabs = gallery === "admin" ? tabs : [];
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PickerTab>("upload");
@@ -69,7 +67,6 @@ export function ItemPhoto({
 
   const minePhotos = useGalleryPhotos({
     source: "mine",
-    gallery,
     businessId,
     q,
     enabled: open && tab === "mine",
@@ -77,7 +74,6 @@ export function ItemPhoto({
 
   const platformPhotos = useGalleryPhotos({
     source: "platform",
-    gallery,
     businessId,
     q,
     enabled: open && tab === "platform",
@@ -245,6 +241,7 @@ export function ItemPhoto({
           </p>
         ) : null}
 
+        {visibleTabs.length > 0 ? (
         <div className="mb-4 flex gap-1 border-b border-line">
           {visibleTabs.map((item) => {
             const active = tab === item.id;
@@ -269,6 +266,7 @@ export function ItemPhoto({
             );
           })}
         </div>
+        ) : null}
 
         {tab === "upload" ? (
           <div className="grid gap-3">

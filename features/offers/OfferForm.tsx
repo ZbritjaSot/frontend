@@ -874,7 +874,7 @@ export function OfferForm({
                     gallery={audience === "admin" ? "admin" : "biz"}
                     disabled={pending}
                     onPick={(image) => {
-                      // Business + ZbritjaSot gallery: seed product name from image title (still editable).
+                      // Seed the product name from the image title (still editable).
                       const imageTitle = image.title?.trim();
                       patchItem(item.key, {
                         gallery_image_id: image.id,
@@ -1026,16 +1026,18 @@ export function OfferForm({
             );
           })}
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              className="flex w-full cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-accent/60 bg-accent/5 px-4 py-3 text-sm font-semibold text-ink hover:bg-accent/10 disabled:cursor-wait disabled:opacity-65"
-              disabled={pending}
-              onClick={() => setBulkOpen(true)}
-            >
-              <CollectionsOutlinedIcon fontSize="small" />
-              Zgjidh disa nga galeria
-            </button>
+          <div className={`grid gap-3 ${audience === "admin" ? "sm:grid-cols-2" : ""}`}>
+            {audience === "admin" ? (
+              <button
+                type="button"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-accent/60 bg-accent/5 px-4 py-3 text-sm font-semibold text-ink hover:bg-accent/10 disabled:cursor-wait disabled:opacity-65"
+                disabled={pending}
+                onClick={() => setBulkOpen(true)}
+              >
+                <CollectionsOutlinedIcon fontSize="small" />
+                Zgjidh disa nga galeria
+              </button>
+            ) : null}
             <button
               type="button"
               className="flex w-full cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-line bg-transparent px-4 py-3 text-sm font-semibold text-muted hover:bg-sunken hover:text-ink disabled:cursor-wait disabled:opacity-65"
@@ -1138,15 +1140,16 @@ export function OfferForm({
           })}
         </ul>
       </Modal>
-      <GalleryMultiPicker
-        open={bulkOpen}
-        onClose={() => setBulkOpen(false)}
-        onConfirm={addGalleryPicks}
-        gallery={audience === "admin" ? "admin" : "biz"}
-        businessId={audience === "biz" ? undefined : (businessId ?? offer?.business?.id)}
-        takenIds={takenImageIds}
-        categoryOptions={categoryOptions}
-      />
+      {audience === "admin" ? (
+        <GalleryMultiPicker
+          open={bulkOpen}
+          onClose={() => setBulkOpen(false)}
+          onConfirm={addGalleryPicks}
+          businessId={businessId ?? offer?.business?.id}
+          takenIds={takenImageIds}
+          categoryOptions={categoryOptions}
+        />
+      ) : null}
       <ConfirmModal
         open={cancelOpen}
         title="Të largohesh pa ruajtur?"
