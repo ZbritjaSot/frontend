@@ -1,7 +1,7 @@
 "use client";
 
 import { NotificationBell } from "@/features/notifications/NotificationBell";
-import { AccountTreeOutlinedIcon, AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, FlagOutlinedIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, SendOutlinedIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
+import { AddOutlinedIcon, CategoryIcon, CollectionsOutlinedIcon, DashboardIcon, FlagOutlinedIcon, HistoryOutlinedIcon, HomeOutlinedIcon, MailOutlinedIcon, PaymentsIcon, SendOutlinedIcon, PendingActionsIcon, PlaceOutlinedIcon, PersonOutlinedIcon, StoreIcon } from "@/components/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
@@ -100,13 +100,6 @@ const baseNav: AdminNavItem[] = [
     permission: "admins.manage",
     label: "Administratorët",
     icon: <PersonOutlinedIcon fontSize="small" />,
-    group: "Llogaria",
-  },
-  {
-    href: "/admin/managers",
-    permission: "managers.manage",
-    label: "Menaxherët",
-    icon: <AccountTreeOutlinedIcon fontSize="small" />,
     group: "Llogaria",
   },
   {

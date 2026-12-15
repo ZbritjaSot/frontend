@@ -1,4 +1,3 @@
-import { readActingShopId } from "@/features/biz/actingShop";
 import { getApiUrl } from "@/lib/site";
 
 export class ApiError extends Error {
@@ -81,10 +80,6 @@ export async function apiFetch<T>(
     if (xsrf) {
       headers.set("X-XSRF-TOKEN", xsrf);
     }
-    const shopId = readActingShopId();
-    if (shopId && !headers.has("X-Shop-Id")) {
-      headers.set("X-Shop-Id", shopId);
-    }
   }
 
   const response = await fetch(url, {
@@ -141,6 +136,12 @@ export function validationMessage(error: unknown, fallback: string): string {
     return "Shumë tentativa. Prit një minutë dhe provo përsëri.";
   }
 
+  if (/could not find that address on the map/i.test(message)) {
+    return "Nuk e gjetëm këtë adresë në hartë. Kontrollo rrugën dhe qytetin.";
+  }
+  if (/could not look up that address right now/i.test(message)) {
+    return "Harta nuk u përgjigj. Provo përsëri pas pak.";
+  }
   if (/already approved or is no longer pending/i.test(message)) {
     return "Kjo ofertë u aprovua tashmë ose nuk është më në pritje. Rifresko faqen.";
   }

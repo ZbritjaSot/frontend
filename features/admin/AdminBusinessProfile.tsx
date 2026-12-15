@@ -14,7 +14,6 @@ import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { AdminBusinessCatalog } from "@/features/admin/AdminBusinessCatalog";
 import { MailResends } from "@/features/admin/MailResends";
-import { ManagerNote } from "@/features/biz/ManagerNote";
 import { AdminGallery } from "@/features/gallery/AdminGallery";
 import { deleteAdminLogo, uploadAdminLogo } from "@/features/gallery/api";
 import { LogoField } from "@/features/gallery/LogoField";
@@ -237,11 +236,6 @@ export function AdminBusinessProfile({ id }: { id: string }) {
           </Link>
         ) : null}
       </div>
-      {business ? (
-        <div className="col-start-2">
-          <ManagerNote business={business} />
-        </div>
-      ) : null}
     </div>
   );
 

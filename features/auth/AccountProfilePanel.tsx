@@ -12,7 +12,7 @@ type AccountProfilePanelProps = {
   roleLabel?: string;
 };
 
-/** Name, email, and password link — admin / manager / biz “Llogaria”. */
+/** Name, email, and password link — admin / biz “Llogaria”. */
 export function AccountProfilePanel({
   passwordHref,
   roleLabel,

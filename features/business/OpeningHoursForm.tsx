@@ -63,7 +63,7 @@ export function OpeningHoursForm({ businessId }: { businessId: string | null }) 
           </button>
         </p>
       ) : (
-        // Keyed on the shop so switching shops (managers) reseeds the editor.
+        // Keyed on the shop so switching shops reseeds the editor.
         <HoursEditor key={hours.data.business_id} initial={hours.data} businessId={businessId} />
       )}
     </section>

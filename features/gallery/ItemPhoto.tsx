@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { uploadManagerGallery } from "@/features/biz/managerApi";
 import { uploadAdminGallery, uploadBizGallery } from "@/features/gallery/api";
 import {
   useGalleryPhotos,
@@ -116,11 +115,9 @@ export function ItemPhoto({
     setBusy(true);
     try {
       const image =
-        gallery === "manager" && businessId
-          ? await uploadManagerGallery(businessId, file, cleanTitle)
-          : gallery === "admin" && businessId
-            ? await uploadAdminGallery(businessId, file, cleanTitle)
-            : await uploadBizGallery(file, cleanTitle);
+        gallery === "admin" && businessId
+          ? await uploadAdminGallery(businessId, file, cleanTitle)
+          : await uploadBizGallery(file, cleanTitle);
       onPick(image);
       if (gallery === "admin") {
         await queryClient.invalidateQueries({ queryKey: ["admin", "gallery", businessId] });

@@ -24,9 +24,8 @@ describe("auth helpers", () => {
     expect(isUnauthenticated(new Error("x"))).toBe(false);
   });
 
-  it("accepts business and manager for the biz gate", () => {
+  it("accepts business for the biz gate", () => {
     expect(requireBusinessUser(user(["business"]))).toBe(true);
-    expect(requireBusinessUser(user(["manager"]))).toBe(true);
     expect(requireBusinessUser(user(["admin"]))).toBe(false);
     expect(requireBusinessUser(undefined)).toBe(false);
   });

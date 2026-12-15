@@ -7,7 +7,6 @@ import {
   fetchAdminCompanyShops,
   fetchBizCompanyShops,
 } from "@/features/branches/api";
-import { fetchManagerCompanyShops } from "@/features/biz/managerApi";
 import { GalleryMultiPicker, type GalleryMultiPick } from "@/features/gallery/GalleryMultiPicker";
 import { ItemPhoto } from "@/features/gallery/ItemPhoto";
 import { FlyerImageField } from "@/features/offers/FlyerImageField";
@@ -22,7 +21,6 @@ import { SelectField } from "@/components/ui/SelectField";
 import { useToast } from "@/components/ui/Toast";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useCreateAdminOffer, useUpdateAdminOffer } from "@/hooks/useAdminOffers";
-import { useCreateManagerBundle, useUpdateManagerBundle } from "@/hooks/useManagerReview";
 import {
   useActiveCategories,
   useCreateBizOffer,
@@ -70,9 +68,9 @@ const errorCardClass = "border-l-4 border-l-danger";
 type OfferFormProps = {
   mode: "create" | "edit";
   offer?: OfferBundle;
-  /** Admin or a manager edits a waiting flyer. The shop form stays on drafts. */
-  audience?: "biz" | "admin" | "manager";
-  /** Shop that owns a flyer a manager is writing from scratch. */
+  /** Admin edits a waiting flyer. The shop form stays on drafts. */
+  audience?: "biz" | "admin";
+  /** Shop that owns a flyer an admin is writing from scratch. */
   businessId?: string;
   /** A main shop can carry the flyer at its other locations. */
   canShare?: boolean;
@@ -104,38 +102,19 @@ export function OfferForm({
   const { data: categories = [], isLoading: categoriesLoading } =
     useActiveCategories();
   const createBizMutation = useCreateBizOffer(resolvedCatalog);
-  const createManagerMutation = useCreateManagerBundle(
-    businessId ?? "",
-    resolvedCatalog,
-  );
   const createAdminMutation = useCreateAdminOffer(
     businessId ?? "",
     resolvedCatalog,
   );
-  const createMutation =
-    audience === "manager"
-      ? createManagerMutation
-      : audience === "admin"
-        ? createAdminMutation
-        : createBizMutation;
+  const createMutation = audience === "admin" ? createAdminMutation : createBizMutation;
   const updateBizMutation = useUpdateBizOffer(offer?.id ?? "", resolvedCatalog);
   const updateAdminMutation = useUpdateAdminOffer(offer?.id ?? "");
-  const updateManagerMutation = useUpdateManagerBundle(offer?.id ?? "");
-  const updateMutation =
-    audience === "admin"
-      ? updateAdminMutation
-      : audience === "manager"
-        ? updateManagerMutation
-        : updateBizMutation;
+  const updateMutation = audience === "admin" ? updateAdminMutation : updateBizMutation;
   const submitBiz = useSubmitBizOffer();
   const [reviewOpen, setReviewOpen] = useState(false);
   const leaveHref =
     doneHref ??
-    (audience === "admin" && offer
-      ? `/admin/offers/${offer.id}`
-      : audience === "manager" && offer
-        ? `/biz/review/${offer.id}`
-        : listHref);
+    (audience === "admin" && offer ? `/admin/offers/${offer.id}` : listHref);
 
   const defaults =
     audience === "admin" && mode === "create"
@@ -166,17 +145,12 @@ export function OfferForm({
   });
   const [branchBaseline, setBranchBaseline] = useState<string[]>(branchIds);
   const companyShopId =
-    audience === "manager" || audience === "admin"
-      ? ownerShopId
-      : offer?.business?.id;
+    audience === "admin" ? ownerShopId : offer?.business?.id;
   const companyShops = useQuery({
     queryKey: ["company-shops", audience, companyShopId ?? "biz"],
     queryFn: () => {
       if (audience === "admin" && companyShopId) {
         return fetchAdminCompanyShops(companyShopId);
-      }
-      if (audience === "manager" && companyShopId) {
-        return fetchManagerCompanyShops(companyShopId);
       }
       return fetchBizCompanyShops();
     },
@@ -238,22 +212,19 @@ export function OfferForm({
 
   const pending =
     saving || createMutation.isPending || updateMutation.isPending || submitBiz.isPending;
-  const sendsForApproval = audience === "biz" || (audience === "manager" && mode === "create");
+  const sendsForApproval = audience === "biz";
   const confirmsBeforeSave = sendsForApproval || audience === "admin";
   const primaryLabel =
     audience === "admin" && mode === "create"
       ? "Publiko"
-      : audience === "manager" && mode === "create"
-        ? "Dërgo në pritje"
-        : audience === "biz"
-          ? "Dërgo për aprovim"
-          : "Përditëso";
+      : audience === "biz"
+        ? "Dërgo për aprovim"
+        : "Përditëso";
   const kindLabel = isFlyer ? "Fletushkë" : "Oferta";
   const kindTitle = isFlyer ? "Fletushkë e re" : "Oferta të reja";
   const allowShare =
     audience === "biz" ||
-    (audience === "admin" && (mode === "edit" || canShare)) ||
-    (audience === "manager" && Boolean(ownerShopId));
+    (audience === "admin" && (mode === "edit" || canShare));
 
   const categoryOptions = useMemo(
     () =>
@@ -487,11 +458,7 @@ export function OfferForm({
         setLeaving(true);
         router.replace(
           doneHref ??
-            (audience === "manager"
-              ? `/biz/review/${created.id}`
-              : audience === "admin"
-                ? `/admin/offers/${created.id}`
-                : listHref),
+            (audience === "admin" ? `/admin/offers/${created.id}` : listHref),
         );
       } else if (offer) {
         await updateMutation.mutateAsync(parsed.data);
@@ -544,9 +511,6 @@ export function OfferForm({
     if (audience === "admin") {
       return `/admin/offers/${id}/edit`;
     }
-    if (audience === "manager") {
-      return `/biz/review/${id}/edit`;
-    }
     return isFlyer ? `/biz/flyers/${id}/edit` : `/biz/offers/${id}/edit`;
   }
 
@@ -593,9 +557,6 @@ export function OfferForm({
     }
     if (audience === "admin") {
       return mode === "create" ? "U publikua" : "U përditësua";
-    }
-    if (audience === "manager") {
-      return mode === "create" ? "U dërgua në pritje" : "U përditësua";
     }
     return mode === "create" ? "U ruajt si draft" : "U ruajt";
   }
@@ -910,7 +871,7 @@ export function OfferForm({
                     businessId={
                       audience === "biz" ? undefined : (businessId ?? offer?.business?.id)
                     }
-                    gallery={audience === "manager" ? "manager" : audience === "admin" ? "admin" : "biz"}
+                    gallery={audience === "admin" ? "admin" : "biz"}
                     disabled={pending}
                     onPick={(image) => {
                       // Business + ZbritjaSot gallery: seed product name from image title (still editable).
@@ -1181,7 +1142,7 @@ export function OfferForm({
         open={bulkOpen}
         onClose={() => setBulkOpen(false)}
         onConfirm={addGalleryPicks}
-        gallery={audience === "manager" ? "manager" : audience === "admin" ? "admin" : "biz"}
+        gallery={audience === "admin" ? "admin" : "biz"}
         businessId={audience === "biz" ? undefined : (businessId ?? offer?.business?.id)}
         takenIds={takenImageIds}
         categoryOptions={categoryOptions}

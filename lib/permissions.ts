@@ -3,7 +3,6 @@ import type { User } from "@/types";
 /** Mirrors backend App\\Modules\\Users\\Enums\\AdminPermission. The API enforces these; the UI only hides what would 403. */
 export type AdminPermission =
   | "admins.manage"
-  | "managers.manage"
   | "owners.set-password"
   | "audit.view-privileged";
 

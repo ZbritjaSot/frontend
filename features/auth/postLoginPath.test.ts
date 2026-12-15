@@ -12,10 +12,9 @@ function userWithRoles(roles: string[]): User {
 }
 
 describe("hasDashboardRole", () => {
-  it("accepts admin, business, and manager", () => {
+  it("accepts admin and business", () => {
     expect(hasDashboardRole(userWithRoles(["admin"]))).toBe(true);
     expect(hasDashboardRole(userWithRoles(["business"]))).toBe(true);
-    expect(hasDashboardRole(userWithRoles(["manager"]))).toBe(true);
     expect(hasDashboardRole(userWithRoles(["viewer"]))).toBe(false);
   });
 });
@@ -24,7 +23,6 @@ describe("postLoginPath", () => {
   it("sends each role to its dashboard", () => {
     expect(postLoginPath(userWithRoles(["admin"]))).toBe("/admin");
     expect(postLoginPath(userWithRoles(["business"]))).toBe("/biz");
-    expect(postLoginPath(userWithRoles(["manager"]))).toBe("/biz");
   });
 
   it("honors next only inside the user's area", () => {
@@ -37,9 +35,6 @@ describe("postLoginPath", () => {
     );
     expect(postLoginPath(userWithRoles(["business"]), "/admin/offers")).toBe(
       "/biz",
-    );
-    expect(postLoginPath(userWithRoles(["manager"]), "/biz/review/new")).toBe(
-      "/biz/review/new",
     );
   });
 

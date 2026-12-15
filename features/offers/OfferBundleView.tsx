@@ -24,7 +24,7 @@ type OfferBundleViewProps = {
   onToggleItem?: (id: string) => void;
   selectionDisabled?: boolean;
   /**
-   * Reviewers only (admin, manager): the API path of this bundle. Shows the flyer image and a
+   * Reviewers only (admin): the API path of this bundle. Shows the flyer image and a
    * download button on it and on every product photo, so a bad upload can be fixed.
    */
   imageDownloadPath?: string;

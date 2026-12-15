@@ -59,7 +59,6 @@ export type Business = {
   id: string;
   parent_id?: string | null;
   parent?: { id: string; name: string } | null;
-  manager?: { name: string; email: string } | null;
   name: string;
   street?: string | null;
   neighborhood?: string | null;
@@ -292,8 +291,6 @@ export type OfferBundle = {
   items?: OfferItem[];
   business?: BusinessSummary;
   branches?: Array<{ id: string; name: string; city?: string | null }>;
-  /** Admin pending list: company has an assigned manager. */
-  awaits_manager?: boolean;
   created_at?: string;
   updated_at?: string;
 };
@@ -332,21 +329,6 @@ export type CompanyShop = {
   subscribed?: boolean;
   pending_offers_count?: number;
   is_open_24_7?: boolean;
-};
-
-export type ManagerPendingOffer = {
-  id: string;
-  title: string;
-  is_standalone?: boolean;
-  business_name?: string | null;
-};
-
-export type ManagerAccount = {
-  id: string;
-  name: string;
-  email: string;
-  shops: Array<{ id: string; name: string; city?: string | null }>;
-  pending_offers?: ManagerPendingOffer[];
 };
 
 export type AdminAccount = {

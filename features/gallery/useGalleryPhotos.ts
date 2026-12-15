@@ -8,7 +8,7 @@ import {
 } from "@/features/gallery/api";
 import type { OfferImage, Paginated } from "@/types";
 
-export type GalleryAudience = "biz" | "admin" | "manager";
+export type GalleryAudience = "biz" | "admin";
 export type GallerySource = "mine" | "platform";
 
 export const GALLERY_PAGE_SIZE = 24;

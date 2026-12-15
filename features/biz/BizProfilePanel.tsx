@@ -9,15 +9,12 @@ import { Spinner } from "@/components/ui/Spinner";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccountProfilePanel } from "@/features/auth/AccountProfilePanel";
-import { hasRole } from "@/features/auth/api";
-import { ManagerNote } from "@/features/biz/ManagerNote";
 import { updateBizLinks } from "@/features/biz/api";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { LogoField } from "@/features/gallery/LogoField";
 import { deleteBizLogo, uploadBizLogo } from "@/features/gallery/api";
-import { useMe } from "@/hooks/useAuth";
 import {
   bizBusinessQueryKey,
   useBizBusiness,
@@ -123,10 +120,8 @@ function subscriptionStatus(sub: BizSubscription): {
 export function BizProfilePanel() {
   const queryClient = useQueryClient();
   const tabsId = useId();
-  const { data: user } = useMe();
-  const manager = !!user && hasRole(user, "manager");
-  const businessQuery = useBizBusiness(!manager);
-  const subscriptionQuery = useBizSubscription(!manager);
+  const businessQuery = useBizBusiness();
+  const subscriptionQuery = useBizSubscription();
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("tab");
@@ -136,20 +131,6 @@ export function BizProfilePanel() {
 
   function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "deget" | "njoftimet") {
     router.replace(next === "biznesi" ? "/biz/profile" : `/biz/profile?tab=${next}`);
-  }
-
-  if (manager) {
-    return (
-      <div>
-        <div className="rounded-2xl border border-line">
-          <AccountProfilePanel
-            passwordHref="/biz/profile/password"
-            roleLabel="Menaxher"
-          />
-        </div>
-        <NotificationSettingsPanel />
-      </div>
-    );
   }
 
   if (businessQuery.isLoading || subscriptionQuery.isLoading) {
@@ -217,7 +198,6 @@ export function BizProfilePanel() {
               <h2 className="m-0 mt-1 truncate text-xl font-bold tracking-[-0.02em] text-ink">
                 {business?.name}
               </h2>
-              {business ? <ManagerNote business={business} /> : null}
             </div>
           </div>
           {business ? (

@@ -2,7 +2,7 @@
 
 import { VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
 import { Spinner } from "@/components/ui/Spinner";
@@ -129,9 +129,6 @@ export function AdminPendingOffers({
   const bundles = data?.data ?? [];
   const total = data?.meta?.total ?? bundles.length;
 
-  const direct = bundles.filter((bundle) => bundle.awaits_manager !== true);
-  const managed = bundles.filter((bundle) => bundle.awaits_manager === true);
-
   return (
     <div className="overflow-hidden rounded-2xl border border-line">
       <TableSearch
@@ -157,15 +154,7 @@ export function AdminPendingOffers({
               </span>
             </div>
             <ul className="col-span-6 m-0 list-none p-0 md:grid md:grid-cols-subgrid">
-              {direct.length > 0 ? (
-                <li className="col-span-6 border-b border-line bg-sunken/60 px-4 py-2.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">
-                  Nga dyqani
-                  <span className="ml-2 tabular-nums font-semibold normal-case tracking-normal">
-                    {direct.length}
-                  </span>
-                </li>
-              ) : null}
-              {direct.map((bundle) => (
+              {bundles.map((bundle) => (
                 <PendingRow
                   key={bundle.id}
                   bundle={bundle}
@@ -173,27 +162,6 @@ export function AdminPendingOffers({
                   onApprove={setConfirm}
                 />
               ))}
-              {managed.length > 0 ? (
-                <Fragment>
-                  <li className="col-span-6 border-b border-line bg-sunken/60 px-4 py-2.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">
-                    Nga menaxheri
-                    <span className="ml-2 font-semibold normal-case tracking-normal text-muted">
-                      (aprovim rezervë)
-                    </span>
-                    <span className="ml-2 tabular-nums font-semibold normal-case tracking-normal">
-                      {managed.length}
-                    </span>
-                  </li>
-                  {managed.map((bundle) => (
-                    <PendingRow
-                      key={bundle.id}
-                      bundle={bundle}
-                      pending={approve.isPending}
-                      onApprove={setConfirm}
-                    />
-                  ))}
-                </Fragment>
-              ) : null}
             </ul>
           </div>
           <Pagination

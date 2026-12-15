@@ -8,7 +8,7 @@ const admin: User = { ...base, roles: ["admin"], permissions: [] };
 const superAdmin: User = {
   ...base,
   roles: ["admin", "super_admin"],
-  permissions: ["managers.manage"],
+  permissions: ["audit.view-privileged"],
 };
 
 describe("permissions", () => {
@@ -21,8 +21,8 @@ describe("permissions", () => {
   });
 
   it("grants only listed permissions", () => {
-    expect(hasPermission(admin, "managers.manage")).toBe(false);
-    expect(hasPermission(superAdmin, "managers.manage")).toBe(true);
+    expect(hasPermission(admin, "audit.view-privileged")).toBe(false);
+    expect(hasPermission(superAdmin, "audit.view-privileged")).toBe(true);
     expect(hasPermission(superAdmin, "admins.manage")).toBe(false);
   });
 

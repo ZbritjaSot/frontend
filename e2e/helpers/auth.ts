@@ -3,7 +3,6 @@ import { type Page } from "@playwright/test";
 export const password = process.env.E2E_PASSWORD ?? "password";
 export const bizEmail = process.env.E2E_BIZ_EMAIL ?? "viva@test.com";
 export const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "admin@test.com";
-export const managerEmail = process.env.E2E_MANAGER_EMAIL ?? "manager@test.com";
 export const apiUrl = process.env.E2E_API_URL ?? "http://localhost:8001";
 
 export async function login(

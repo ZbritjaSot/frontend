@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { clearActingShopId } from "@/features/biz/actingShop";
 import { fetchMe, hasRole, logout as logoutRequest } from "@/features/auth/api";
 import { ApiError } from "@/lib/api";
 import { hasPermission, isAdminUser, type AdminPermission } from "@/lib/permissions";
@@ -26,7 +25,6 @@ export function useLogout() {
     try {
       await logoutRequest();
     } finally {
-      clearActingShopId();
       // Drop every cached query so the next account on this browser never sees this one's data.
       queryClient.clear();
       queryClient.setQueryData(meQueryKey, null);
@@ -40,7 +38,7 @@ export function isUnauthenticated(error: unknown): boolean {
 }
 
 export function requireBusinessUser(user: User | undefined): user is User {
-  return !!user && (hasRole(user, "business") || hasRole(user, "manager"));
+  return !!user && hasRole(user, "business");
 }
 
 export function requireAdminUser(user: User | undefined): user is User {

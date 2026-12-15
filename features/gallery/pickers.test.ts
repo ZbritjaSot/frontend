@@ -30,7 +30,7 @@ function show(element: ReactElement) {
   return render(createElement(QueryClientProvider, { client }, element));
 }
 
-function itemPhoto(gallery: "biz" | "manager" | "admin", onPick = vi.fn()) {
+function itemPhoto(gallery: "biz" | "admin", onPick = vi.fn()) {
   show(
     createElement(ItemPhoto, { name: "Qumësht", gallery, businessId: "b1", onPick, onClear: vi.fn() }),
   );
@@ -39,7 +39,7 @@ function itemPhoto(gallery: "biz" | "manager" | "admin", onPick = vi.fn()) {
 }
 
 describe("photo sources", () => {
-  it.each(["biz", "manager"] as const)("offers %s only an upload and the ZbritjaSot gallery", async (gallery) => {
+  it.each(["biz"] as const)("offers %s only an upload and the ZbritjaSot gallery", async (gallery) => {
     const onPick = itemPhoto(gallery);
     expect(screen.getByRole("button", { name: "Shto imazh" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Galeria ime" })).toBeNull();

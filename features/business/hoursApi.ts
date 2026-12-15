@@ -7,12 +7,12 @@ export type OpeningHoursInput = {
   days: OpeningHoursDay[];
 };
 
-/** `null` = the signed-in shop (or the shop a manager acts for); an id = admin editing that shop. */
+/** `null` = the signed-in shop; an id = admin editing that shop. */
 function hoursPath(businessId: string | null): string {
   return businessId === null ? "/biz/business/hours" : `/admin/businesses/${businessId}/hours`;
 }
 
-/** Under `["biz"]` for the signed-in shop, so the manager shop switcher's refresh covers it. */
+/** Under `["biz"]` for the signed-in shop. */
 export function openingHoursQueryKey(businessId: string | null) {
   return businessId === null
     ? (["biz", "opening-hours"] as const)

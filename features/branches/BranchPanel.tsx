@@ -19,7 +19,7 @@ import {
 } from "@/features/branches/api";
 import { adminBusinessesQueryKey } from "@/hooks/useAdminBusinesses";
 import { geocodeBizAddress } from "@/features/biz/api";
-import { accountEmailMessage, validationMessage } from "@/lib/api";
+import { validationMessage } from "@/lib/api";
 import { button, fieldError, fieldLabel, iconButton, input, offerStatusClass } from "@/lib/ui";
 import { useWideScreen } from "@/lib/useWideScreen";
 import type { Business } from "@/types";
@@ -39,8 +39,6 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
       mode === "admin" ? fetchAdminBranches(business.id) : fetchBizBranches(),
   });
   const wide = useWideScreen();
-  const [ownerName, setOwnerName] = useState("");
-  const [email, setEmail] = useState("");
   const [street, setStreet] = useState("");
   const [neighborhood, setNeighborhood] = useState("");
   const [village, setVillage] = useState("");
@@ -84,10 +82,6 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (!email.trim()) {
-      setError("Shkruaj emailin e degës.");
-      return;
-    }
     if (street.trim() === "" || city.trim() === "") {
       setError("Shkruaj rrugën dhe qytetin.");
       return;
@@ -101,8 +95,6 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
       }
       const input = {
         name: business.name,
-        owner_name: ownerName.trim() || undefined,
-        owner_email: email.trim(),
         street: street.trim(),
         neighborhood: neighborhood.trim() || null,
         village: village.trim() || null,
@@ -116,8 +108,6 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
       } else {
         await createBizBranch(input);
       }
-      setOwnerName("");
-      setEmail("");
       setStreet("");
       setNeighborhood("");
       setVillage("");
@@ -130,7 +120,7 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
         await queryClient.invalidateQueries({ queryKey: adminBusinessesQueryKey });
       }
     } catch (err) {
-      setError(accountEmailMessage(err, "Nuk mundëm ta shtojmë degën."));
+      setError(validationMessage(err, "Nuk mundëm ta shtojmë degën."));
     } finally {
       setPending(false);
     }
@@ -359,33 +349,11 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
       {panel === "create" ? (
         <form className="mt-4 grid gap-4" onSubmit={onSubmit}>
           <p className="m-0 text-sm text-muted">
-            Emri mbetet {business.name}. Adresa hyen menjëherë, bashkë me degën.
+            Emri mbetet {business.name}. Adresa hyen menjëherë, bashkë me degën. Dega nuk ka email apo llogari hyrjeje.
             {mode === "biz"
               ? " Degë e re pret aprovimin dhe nuk del publike derisa administrata ta pranojë."
               : ""}
           </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className={fieldLabel}>
-              <span>Emri i llogarisë</span>
-              <input
-                className={input()}
-                value={ownerName}
-                onChange={(event) => setOwnerName(event.target.value)}
-                disabled={pending}
-              />
-            </label>
-            <label className={fieldLabel}>
-              <span>Email</span>
-              <input
-                className={input()}
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={pending}
-                required
-              />
-            </label>
-          </div>
           <label className={fieldLabel}>
             <span>Rruga</span>
             <input

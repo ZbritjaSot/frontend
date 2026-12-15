@@ -31,7 +31,7 @@ export type DashboardNavItem = {
 
 type DashboardShellProps = PropsWithChildren<{
   area: "admin" | "biz";
-  /** Small label under the wordmark. Managers use Menaxher. */
+  /** Small label under the wordmark. */
   label?: string;
   nav: DashboardNavItem[];
   showLogout?: boolean;
