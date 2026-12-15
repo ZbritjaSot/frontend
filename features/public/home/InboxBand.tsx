@@ -10,9 +10,9 @@ type Preview = {
 };
 
 function previewsFrom(home: PublicHome): Preview[] {
-  const offer = home.featured[0] ?? home.fresh[0] ?? home.ending_soon[0] ?? null;
-  const flyer = home.flyers[0] ?? null;
-  const shop = home.shops[0] ?? null;
+  const offer = home.inbox?.offer ?? home.featured[0] ?? home.fresh[0] ?? home.ending_soon[0] ?? null;
+  const flyer = home.inbox?.flyer ?? home.flyers[0] ?? null;
+  const shop = home.inbox?.shop ?? home.shops[0] ?? null;
 
   return [
     {

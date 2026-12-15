@@ -35,6 +35,12 @@ export type PublicHome = {
   categories: CategorySummary[];
   exclusive: ExclusiveItem[];
   sections: HomeSection[];
+  /** Newsletter band picks from starred businesses; a null slot uses the regular sections. */
+  inbox?: {
+    offer: PublicOffer | null;
+    flyer: PublicFolder | null;
+    shop: PublicBusiness | null;
+  };
 };
 
 export type ExclusiveItem =
