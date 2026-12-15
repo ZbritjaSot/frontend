@@ -7,6 +7,8 @@ import {
   DashboardShell,
   type DashboardNavItem,
 } from "@/components/chrome/DashboardShell";
+import { hasRole } from "@/features/auth/api";
+import { ManagerShopGate, ManagerShopSwitcher } from "@/features/biz/ShopSwitcher";
 import { useMe } from "@/hooks/useAuth";
 import { usePendingOfferCount } from "@/hooks/useBizOffers";
 
@@ -32,16 +34,24 @@ const shopNav: DashboardNavItem[] = [
   },
 ];
 
+const managerNav: DashboardNavItem[] = shopNav.filter((item) => item.href !== "/biz/profile").concat({
+  href: "/biz/profile",
+  label: "Profili",
+  icon: <StoreIcon fontSize="small" />,
+  group: "Llogaria",
+});
+
 export function BizDashboardShell({ children }: { children: ReactNode }) {
   const { data: user } = useMe();
-  const { data: pendingFlyers = 0 } = usePendingOfferCount(true, "flyers");
-  const { data: pendingOffers = 0 } = usePendingOfferCount(true, "offers");
+  const manager = !!user && hasRole(user, "manager");
+  const { data: pendingFlyers = 0 } = usePendingOfferCount(!manager, "flyers");
+  const { data: pendingOffers = 0 } = usePendingOfferCount(!manager, "offers");
 
   const identity = user
-    ? { name: user.name?.trim() || user.email, roleLabel: "Biznes" }
+    ? { name: user.name?.trim() || user.email, roleLabel: manager ? "Menaxher" : "Biznes" }
     : undefined;
 
-  const nav = shopNav.map((item) => {
+  const nav = (manager ? managerNav : shopNav).map((item) => {
     if (item.href === "/biz/flyers") {
       return {
         ...item,
@@ -64,13 +74,15 @@ export function BizDashboardShell({ children }: { children: ReactNode }) {
   return (
     <DashboardShell
       area="biz"
+      label={manager ? "Menaxher" : undefined}
       nav={nav}
       showLogout
       headerAction={<NotificationBell settingsHref="/biz/profile?tab=njoftimet" />}
       // The identity block already shows the business name; no separate "Dyqani aktiv" row.
       identity={identity}
+      identityExtra={manager ? <ManagerShopSwitcher /> : undefined}
     >
-      {children}
+      {manager ? <ManagerShopGate>{children}</ManagerShopGate> : children}
     </DashboardShell>
   );
 }

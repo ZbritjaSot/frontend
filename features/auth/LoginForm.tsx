@@ -1,5 +1,6 @@
 "use client";
 
+import { clearActingShopId } from "@/features/biz/actingShop";
 import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,6 +70,7 @@ export function LoginForm({ next, forgotHref }: LoginFormProps) {
       if (previous && previous.id !== user.id) {
         // Different account in the same tab: discard the previous account's cache.
         queryClient.clear();
+        clearActingShopId();
       }
       queryClient.setQueryData(meQueryKey, user);
       router.replace(postLoginPath(user, next));

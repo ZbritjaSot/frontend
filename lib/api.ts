@@ -1,3 +1,4 @@
+import { readActingShopId } from "@/features/biz/actingShop";
 import { getApiUrl } from "@/lib/site";
 
 export class ApiError extends Error {
@@ -79,6 +80,10 @@ export async function apiFetch<T>(
     const xsrf = readCookie("XSRF-TOKEN");
     if (xsrf) {
       headers.set("X-XSRF-TOKEN", xsrf);
+    }
+    const shopId = readActingShopId();
+    if (shopId && !headers.has("X-Shop-Id")) {
+      headers.set("X-Shop-Id", shopId);
     }
   }
 

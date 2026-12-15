@@ -10,7 +10,10 @@ import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccountProfilePanel } from "@/features/auth/AccountProfilePanel";
 import { updateBizLinks } from "@/features/biz/api";
+import { hasRole } from "@/features/auth/api";
 import { BranchPanel } from "@/features/branches/BranchPanel";
+import { ManagerPanel } from "@/features/managers/ManagerPanel";
+import { useMe } from "@/hooks/useAuth";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { LogoField } from "@/features/gallery/LogoField";
@@ -124,13 +127,13 @@ export function BizProfilePanel() {
   const subscriptionQuery = useBizSubscription();
   const router = useRouter();
   const params = useSearchParams();
+  const { data: user } = useMe();
+  const isManager = !!user && hasRole(user, "manager");
   const requested = params.get("tab");
-  const section = requested === "orari" || requested === "abonimi" || requested === "llogaria" || requested === "deget" || requested === "njoftimet"
-    ? requested
-    : "biznesi";
+  type Section = "biznesi" | "orari" | "abonimi" | "llogaria" | "deget" | "menaxheret" | "njoftimet";
 
-  function setSection(next: "biznesi" | "orari" | "abonimi" | "llogaria" | "deget" | "njoftimet") {
-    router.replace(next === "biznesi" ? "/biz/profile" : `/biz/profile?tab=${next}`);
+  function setSection(next: Section) {
+    router.replace(next === defaultSection ? "/biz/profile" : `/biz/profile?tab=${next}`);
   }
 
   if (businessQuery.isLoading || subscriptionQuery.isLoading) {
@@ -158,16 +161,28 @@ export function BizProfilePanel() {
   }
 
   const business = businessQuery.data;
+  const ownsCompany = !isManager && business !== undefined && !business.parent_id;
+  // A manager works on hours and reads the subscription; the owner also edits the business,
+  // its branches and its managers.
+  const tabs: ReadonlyArray<readonly [Section, string]> = isManager
+    ? [
+        ["orari", "Orari"],
+        ["abonimi", "Abonimi"],
+        ["llogaria", "Llogaria"],
+      ]
+    : [
+        ["biznesi", "Biznesi"],
+        ["orari", "Orari"],
+        ["abonimi", "Abonimi"],
+        ["llogaria", "Llogaria"],
+        ["deget", "Degët"],
+        ...(ownsCompany ? ([["menaxheret", "Menaxherët"]] as const) : []),
+        ["njoftimet", "Njoftimet"],
+      ];
+  const defaultSection: Section = tabs[0][0];
+  const section: Section = tabs.some(([id]) => id === requested) ? (requested as Section) : defaultSection;
   const subscription = subscriptionQuery.data ?? null;
   const status = subscription ? subscriptionStatus(subscription) : null;
-  const tabs = [
-    ["biznesi", "Biznesi"],
-    ["orari", "Orari"],
-    ["abonimi", "Abonimi"],
-    ["llogaria", "Llogaria"],
-    ["deget", "Degët"],
-    ["njoftimet", "Njoftimet"],
-  ] as const;
 
   return (
     <div>
@@ -178,7 +193,7 @@ export function BizProfilePanel() {
               <LogoField
                 name={business.name}
                 logoUrl={business.logo_url}
-                readOnly={Boolean(business.parent_id)}
+                readOnly={Boolean(business.parent_id) || isManager}
                 onUpload={async (file) => {
                   await uploadBizLogo(file);
                   await queryClient.invalidateQueries({
@@ -283,6 +298,7 @@ export function BizProfilePanel() {
         <AccountProfilePanel passwordHref="/biz/profile/password" />
       ) : null}
       {section === "deget" && business ? <BranchPanel mode="biz" business={business} /> : null}
+      {section === "menaxheret" && ownsCompany ? <ManagerPanel /> : null}
       {section === "njoftimet" ? <NotificationSettingsPanel mobileNote /> : null}
       </TabPanel>
     </div>

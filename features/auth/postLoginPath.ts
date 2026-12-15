@@ -4,7 +4,7 @@ import { safeNextPath } from "@/lib/safeNextPath";
 import type { User } from "@/types";
 
 export function hasDashboardRole(user: User): boolean {
-  return isAdminUser(user) || hasRole(user, "business");
+  return isAdminUser(user) || hasRole(user, "business") || hasRole(user, "manager");
 }
 
 /**
@@ -16,7 +16,7 @@ export function postLoginPath(user: User, rawNext?: string | null): string {
     return safeNextPath(rawNext, "/admin", ["/admin"]);
   }
 
-  if (hasRole(user, "business")) {
+  if (hasRole(user, "business") || hasRole(user, "manager")) {
     return safeNextPath(rawNext, "/biz", ["/biz"]);
   }
 
