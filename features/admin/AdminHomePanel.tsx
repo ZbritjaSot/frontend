@@ -9,11 +9,13 @@ import {
   usePendingBranches,
   usePendingBusinessLocations,
 } from "@/hooks/useAdminBusinesses";
+import { useHasPermission } from "@/hooks/useAuth";
 import { usePendingOffers } from "@/hooks/useAdminOffers";
 import { useAdminSubscriptions } from "@/hooks/useAdminSubscriptions";
 import { pageTitle, panelLead } from "@/lib/ui";
 
 export function AdminHomePanel() {
+  const canManageManagers = useHasPermission("managers.manage");
   const pending = usePendingOffers(1);
   const addresses = usePendingBusinessLocations(1, 1);
   const branches = usePendingBranches(1, 1);
@@ -86,9 +88,11 @@ export function AdminHomePanel() {
         <Link href="/admin/home" className="text-muted no-underline hover:text-ink">
           Kryefaqja
         </Link>
-        <Link href="/admin/managers" className="text-muted no-underline hover:text-ink">
-          Menaxherët
-        </Link>
+        {canManageManagers ? (
+          <Link href="/admin/managers" className="text-muted no-underline hover:text-ink">
+            Menaxherët
+          </Link>
+        ) : null}
       </nav>
     </div>
   );
