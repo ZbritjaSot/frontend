@@ -21,6 +21,11 @@ export function isBizAuthPublicPath(pathname: string): boolean {
   );
 }
 
+/** First-password page for invited admins: opened from an email, before any session exists. */
+export function isAdminInvitePath(pathname: string): boolean {
+  return pathname === "/admin/reset-password" || pathname.startsWith("/admin/reset-password/");
+}
+
 export type SoftGateDecision =
   | { action: "next" }
   | { action: "redirect"; loginPath: typeof LOGIN_PATH; next: string };
@@ -37,7 +42,7 @@ export function softGateDecision(
     return { action: "next" };
   }
 
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+  if (pathname.startsWith("/admin") && pathname !== "/admin/login" && !isAdminInvitePath(pathname)) {
     return { action: "redirect", loginPath: LOGIN_PATH, next: pathname };
   }
 
