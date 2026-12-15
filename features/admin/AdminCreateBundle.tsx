@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminStorePickerSkeleton } from "@/features/admin/adminSkeletons";
 import { ArrowBackIcon } from "@/components/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { SelectField } from "@/components/ui/SelectField";
-import { Spinner } from "@/components/ui/Spinner";
 import { fetchAdminBusiness } from "@/features/admin/businessesApi";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferForm } from "@/features/offers/OfferForm";
@@ -62,7 +62,7 @@ export function AdminCreateBundle({
       </div>
 
       {stores.isLoading || (businessId && profile.isLoading) ? (
-        <Spinner label="Duke ngarkuar dyqanet" />
+        <AdminStorePickerSkeleton />
       ) : stores.isError ? (
         <p className={panelLead}>
           {validationMessage(stores.error, "Nuk mundëm t’i ngarkojmë dyqanet.")}

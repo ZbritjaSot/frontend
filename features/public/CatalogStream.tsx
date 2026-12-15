@@ -9,6 +9,7 @@ import {
 import { BackToTop } from "@/features/public/BackToTop";
 import { CampaignGrid } from "@/features/public/CampaignPoster";
 import { ProductGrid } from "@/features/public/ProductPoster";
+import { FlyerLoadMoreSkeleton, ProductLoadMoreSkeleton } from "@/features/public/skeletons";
 import type { CatalogSort, Katalog } from "@/lib/browse";
 import { normalizePage, uniqueById } from "@/lib/pages";
 import { useInfiniteSentinel } from "@/lib/useInfiniteSentinel";
@@ -131,11 +132,7 @@ export function CatalogStream({
         <ProductGrid offers={items} priorityFirst />
       ) : null}
       <div ref={sentinel} className="h-8" />
-      {loading ? (
-        <p className="m-0 text-center text-sm font-semibold text-muted">
-          Duke ngarkuar…
-        </p>
-      ) : null}
+      {loading ? flyers ? <FlyerLoadMoreSkeleton /> : <ProductLoadMoreSkeleton /> : null}
       {failed ? (
         <p className="m-0 text-center">
           <button

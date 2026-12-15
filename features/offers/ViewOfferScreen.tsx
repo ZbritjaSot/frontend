@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
+import { OfferViewSkeleton } from "@/features/biz/dashboardSkeletons";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferBundleView } from "@/features/offers/OfferBundleView";
 import { bundleDisplayTitle, canEditOffer, canSubmitOffer, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
@@ -40,7 +40,7 @@ export function ViewOfferScreen({ id, catalog = "flyers" }: ViewOfferScreenProps
   }, [bundle, catalog, id, router]);
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar" />;
+    return <OfferViewSkeleton />;
   }
 
   if (isError || !bundle) {

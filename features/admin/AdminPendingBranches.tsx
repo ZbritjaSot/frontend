@@ -1,7 +1,7 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import Link from "next/link";
-import { Spinner } from "@/components/ui/Spinner";
 import { useApproveBranch, usePendingBranches } from "@/hooks/useAdminBusinesses";
 import { validationMessage } from "@/lib/api";
 import { button, offerStatusClass, panelLead } from "@/lib/ui";
@@ -14,7 +14,7 @@ export function AdminPendingBranches() {
   const total = data?.meta?.total ?? branches.length;
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar degët" />;
+    return <AdminTableSkeleton label="Duke ngarkuar degët" columns={3} />;
   }
 
   if (isError) {

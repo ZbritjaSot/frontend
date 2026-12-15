@@ -10,6 +10,7 @@ import { flyerPhoto } from "@/features/public/flyerPhoto";
 import { fetchPublicBusinesses, PUBLIC_BUSINESSES_PAGE_SIZE } from "@/features/offers/api";
 import { DiscountRail } from "@/features/public/price";
 import { StepRail, type RailNav } from "@/features/public/StepRail";
+import { PartnerLoadMoreSkeleton } from "@/features/public/skeletons";
 import { kicker } from "@/features/public/tone";
 import { ProductVisual, ShopLogo } from "@/features/public/visuals";
 import { normalizePage, uniqueById } from "@/lib/pages";
@@ -92,9 +93,7 @@ export function PartnerBoard({
         ))}
       </div>
       <div ref={sentinel} className="h-8" />
-      {loading ? (
-        <p className="m-0 text-center text-sm font-semibold text-muted">Duke ngarkuar…</p>
-      ) : null}
+      {loading ? <PartnerLoadMoreSkeleton /> : null}
       {failed ? (
         <p className="m-0 text-center">
           <button

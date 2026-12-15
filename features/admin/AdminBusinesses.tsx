@@ -1,12 +1,12 @@
 "use client";
 
+import { AdminKpiTableSkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, EditOutlinedIcon, ExpandMoreIcon, LockOpenOutlinedIcon, LockOutlinedIcon, StarBorderOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { DashboardKpi } from "@/components/ui/DashboardKpi";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { ShopLogo } from "@/features/public/visuals";
 import { ADMIN_BUSINESSES_PAGE_SIZE } from "@/features/admin/businessesApi";
@@ -317,7 +317,7 @@ export function AdminBusinesses({ initialScope = "" }: { initialScope?: string }
     return (
       <div>
         {header}
-        <Spinner label="Duke ngarkuar bizneset" />
+        <AdminKpiTableSkeleton label="Duke ngarkuar bizneset" kpis={6} columns={3} />
       </div>
     );
   }

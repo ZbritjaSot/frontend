@@ -1,8 +1,8 @@
 "use client";
 
+import { AdminHomeSkeleton } from "@/features/admin/adminSkeletons";
 import Link from "next/link";
 import { useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
 import { CheckCircleOutlinedIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { AdminAnalytics, PeriodSwitch, RevealToggle } from "@/features/admin/AdminAnalytics";
 import { AdminPendingBranches } from "@/features/admin/AdminPendingBranches";
@@ -99,7 +99,7 @@ export function AdminHomePanel() {
     return (
       <div>
         <h1 className={pageTitle}>Paneli</h1>
-        <Spinner label="Duke ngarkuar panelin" />
+        <AdminHomeSkeleton />
       </div>
     );
   }

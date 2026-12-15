@@ -1,10 +1,10 @@
 "use client";
 
+import { AddressSkeleton } from "@/features/biz/dashboardSkeletons";
 import { ArrowBackIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Spinner } from "@/components/ui/Spinner";
 import { geocodeAdminAddress, updateBusiness } from "@/features/admin/businessesApi";
 import { LocationForm } from "@/features/biz/LocationForm";
 import {
@@ -36,7 +36,7 @@ export function AdminBusinessAddress({ id }: { id: string }) {
     return (
       <div>
         {heading}
-        <Spinner label="Duke ngarkuar adresën" />
+        <AddressSkeleton heading={false} />
       </div>
     );
   }

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { Spinner } from "@/components/ui/Spinner";
+import { ManagersSkeleton } from "@/features/biz/dashboardSkeletons";
 import { fetchBizCompanyShops } from "@/features/branches/api";
 import {
   deleteManager,
@@ -223,7 +223,7 @@ export function ManagerPanel() {
   }
 
   if (managers.isPending || shops.isPending) {
-    return <Spinner label="Duke ngarkuar menaxherët" />;
+    return <ManagersSkeleton />;
   }
 
   if (managers.isError || shops.isError) {

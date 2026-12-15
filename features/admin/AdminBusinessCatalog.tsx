@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { EditOutlinedIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OfferStatusFilters } from "@/components/ui/OfferStatusFilters";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { PENDING_OFFERS_PAGE_SIZE } from "@/features/admin/offersApi";
 import type { BundleCatalog } from "@/features/offers/bizApi";
@@ -94,7 +94,7 @@ export function AdminBusinessCatalog({
       />
 
       {isLoading ? (
-        <Spinner label={isFlyer ? "Duke ngarkuar fletushkat" : "Duke ngarkuar ofertat"} />
+        <AdminTableSkeleton label={isFlyer ? "Duke ngarkuar fletushkat" : "Duke ngarkuar ofertat"} columns={3} />
       ) : isError ? (
         <div className="max-w-[40rem]">
           <p className={panelLead}>

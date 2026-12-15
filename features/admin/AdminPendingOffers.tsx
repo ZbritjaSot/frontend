@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useToast } from "@/components/ui/Toast";
 import { PENDING_OFFERS_PAGE_SIZE } from "@/features/admin/offersApi";
@@ -121,7 +121,7 @@ export function AdminPendingOffers({
   }, [isLoading, isError, lastPage, page, onPageChange]);
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar listën" />;
+    return <AdminTableSkeleton label="Duke ngarkuar listën" columns={3} />;
   }
 
   if (isError) {

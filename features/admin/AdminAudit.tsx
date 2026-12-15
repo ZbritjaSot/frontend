@@ -1,10 +1,10 @@
 "use client";
 
+import { AdminRowsSkeleton } from "@/features/admin/adminSkeletons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import {
   fetchAuditLogs,
   type AuditAction,
@@ -201,7 +201,7 @@ export function AdminAudit() {
         </div>
       </div>
       {logs.isLoading ? (
-        <Spinner label="Duke ngarkuar historikun" />
+        <AdminRowsSkeleton label="Duke ngarkuar historikun" rows={12} />
       ) : logs.isError ? (
         <div>
           <p className={panelLead}>

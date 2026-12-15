@@ -5,7 +5,7 @@ import { EditOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useId } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Spinner } from "@/components/ui/Spinner";
+import { ProfileSkeleton } from "@/features/biz/dashboardSkeletons";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccountProfilePanel } from "@/features/auth/AccountProfilePanel";
@@ -137,7 +137,7 @@ export function BizProfilePanel() {
   }
 
   if (businessQuery.isLoading || subscriptionQuery.isLoading) {
-    return <Spinner label="Duke ngarkuar profilin" />;
+    return <ProfileSkeleton tabs={isManager ? 3 : 6} />;
   }
 
   if (businessQuery.isError) {

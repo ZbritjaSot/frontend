@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminGallerySkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, AddPhotoAlternateOutlinedIcon, DeleteOutlinedIcon, EditOutlinedIcon } from "@/components/ui/icons";
 import Image from "next/image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +8,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import {
   deleteAdminPlatformGallery,
@@ -228,7 +228,7 @@ export function AdminPlatformGallery() {
     return (
       <div>
         {header}
-        <Spinner label="Duke ngarkuar galerinë" />
+        <AdminGallerySkeleton />
       </div>
     );
   }

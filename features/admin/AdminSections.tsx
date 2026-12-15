@@ -1,9 +1,9 @@
 "use client";
 
+import { AdminSectionsSkeleton } from "@/features/admin/adminSkeletons";
 import { LockOutlinedIcon } from "@/components/ui/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
 import { DragList } from "@/features/admin/DragList";
 import {
   fetchAdminSections,
@@ -72,9 +72,7 @@ export function AdminSections() {
         </p>
       </div>
       {sections.isLoading ? (
-        <div className="px-4 py-6">
-          <Spinner label="Duke ngarkuar seksionet" />
-        </div>
+        <AdminSectionsSkeleton />
       ) : sections.isError ? (
         <p className="m-0 px-4 py-6 text-sm text-muted">
           {validationMessage(sections.error, "Nuk mundëm t’i ngarkojmë seksionet.")}

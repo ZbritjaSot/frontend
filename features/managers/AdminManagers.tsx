@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminTableSkeleton, LocationPickerSkeleton } from "@/features/admin/adminSkeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { AddOutlinedIcon, DeleteOutlinedIcon } from "@/components/ui/icons";
@@ -8,7 +9,6 @@ import { CellLabel, dataCell, dataRowCard } from "@/components/ui/DataRow";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
 import { SelectField } from "@/components/ui/SelectField";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useActiveStores } from "@/hooks/useAdminOffers";
@@ -174,7 +174,7 @@ export function AdminManagers() {
       ) : null}
 
       {managers.isLoading ? (
-        <Spinner label="Duke ngarkuar menaxherët" />
+        <AdminTableSkeleton label="Duke ngarkuar menaxherët" columns={3} rows={6} />
       ) : managers.isError ? (
         <p className={panelLead}>{validationMessage(managers.error, "Nuk mundëm t’i ngarkojmë menaxherët.")}</p>
       ) : (
@@ -302,7 +302,7 @@ export function AdminManagers() {
             <input className={input()} type="email" value={email} maxLength={255} disabled={invite.isPending} onChange={(event) => setEmail(event.target.value)} />
           </label>
           {companyId === "" ? null : inviteShops.isLoading ? (
-            <Spinner label="Duke ngarkuar lokacionet" />
+            <LocationPickerSkeleton />
           ) : (
             <LocationPicker shops={inviteShops.data ?? []} value={locations} onChange={setLocations} disabled={invite.isPending} />
           )}
@@ -342,7 +342,7 @@ export function AdminManagers() {
             </p>
           ) : null}
           {editShops.isLoading ? (
-            <Spinner label="Duke ngarkuar lokacionet" />
+            <LocationPickerSkeleton />
           ) : (
             <LocationPicker shops={editShops.data ?? []} value={editLocations} onChange={setEditLocations} disabled={save.isPending} />
           )}

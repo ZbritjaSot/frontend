@@ -1,5 +1,6 @@
 "use client";
 
+import { BranchRowsSkeleton } from "@/features/biz/dashboardSkeletons";
 import { CityField } from "@/components/ui/CityField";
 import { AddOutlinedIcon, DeleteOutlinedIcon, HomeOutlinedIcon } from "@/components/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -202,6 +203,8 @@ export function BranchPanel({ mode, business }: BranchPanelProps) {
           Ky është dyqan më vete.
         </p>
       ) : null}
+
+      {branches.isPending && !business.parent ? <BranchRowsSkeleton /> : null}
 
       {branches.data && branches.data.some((branch) => branch.id !== business.id) ? (
         <ul className="m-0 mt-4 list-none p-0">

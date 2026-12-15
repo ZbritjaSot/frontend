@@ -1,12 +1,12 @@
 "use client";
 
+import { OfferViewSkeleton } from "@/features/biz/dashboardSkeletons";
 import { ArrowBackIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Modal } from "@/components/ui/Modal";
-import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { OfferBundleView } from "@/features/offers/OfferBundleView";
 import { MailResends } from "@/features/admin/MailResends";
@@ -63,7 +63,7 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
   });
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar fletushkën" />;
+    return <OfferViewSkeleton />;
   }
 
   if (isError || !bundle) {

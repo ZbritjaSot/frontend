@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, DeleteOutlinedIcon } from "@/components/ui/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -7,7 +8,6 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { CellLabel, dataCell, dataRowCard } from "@/components/ui/DataRow";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
@@ -150,7 +150,7 @@ export function AdminAccounts({ kind = "admins" }: { kind?: AccountKind }) {
       </p>
 
       {accounts.isLoading ? (
-        <Spinner label={copy.loading} />
+        <AdminTableSkeleton label={copy.loading} columns={3} rows={6} />
       ) : accounts.isError ? (
         <div className="max-w-[40rem]">
           <p className={panelLead}>

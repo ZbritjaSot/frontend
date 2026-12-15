@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useSyncExternalStore, type ReactNode } from "react";
 import { SelectField } from "@/components/ui/SelectField";
-import { Spinner } from "@/components/ui/Spinner";
+import { DashboardPageSkeleton } from "@/features/biz/dashboardSkeletons";
 import { fetchBizShops } from "@/features/branches/api";
 import {
   clearActingShopId,
@@ -115,7 +115,7 @@ export function ManagerShopGate({ children }: { children: ReactNode }) {
   const { shops, storedId } = useManagerShops();
 
   if (shops.isPending) {
-    return <Spinner label="Duke ngarkuar lokacionet" />;
+    return <DashboardPageSkeleton />;
   }
   if (shops.isError) {
     return <p className="m-0 text-sm text-muted">Lokacionet nuk u ngarkuan. Rifresko faqen.</p>;
@@ -128,7 +128,7 @@ export function ManagerShopGate({ children }: { children: ReactNode }) {
     );
   }
   if (!storedId) {
-    return <Spinner label="Duke zgjedhur lokacionin" />;
+    return <DashboardPageSkeleton label="Duke zgjedhur lokacionin" />;
   }
 
   return <>{children}</>;

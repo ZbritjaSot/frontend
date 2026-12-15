@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminProfileSkeleton } from "@/features/admin/adminSkeletons";
 import { ArrowBackIcon, EditOutlinedIcon } from "@/components/ui/icons";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import Link from "next/link";
@@ -8,7 +9,6 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useHasPermission } from "@/hooks/useAuth";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DateTimeField } from "@/components/ui/DateTimeField";
-import { Spinner } from "@/components/ui/Spinner";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
@@ -243,7 +243,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
     return (
       <div>
         {heading}
-        <Spinner label="Duke ngarkuar profilin" />
+        <AdminProfileSkeleton />
       </div>
     );
   }

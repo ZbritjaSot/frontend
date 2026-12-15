@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminAnalyticsSkeleton } from "@/features/admin/adminSkeletons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -13,7 +14,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Spinner } from "@/components/ui/Spinner";
 import type { AnalyticsPeriod, PlatformAnalytics } from "@/features/admin/analyticsApi";
 import { useAdminAnalytics } from "@/hooks/useAdminAnalytics";
 import { VisibilityOffOutlinedIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
@@ -167,7 +167,7 @@ export function AdminAnalytics({ days, revealed }: { days: AnalyticsPeriod; reve
 
   return (
     <section aria-label="Analitika" className="mb-8">
-      {query.isLoading && !data ? <Spinner label="Duke ngarkuar analitikën" /> : null}
+      {query.isLoading && !data ? <AdminAnalyticsSkeleton /> : null}
       {query.isError && !data ? (
         <p className="m-0 text-sm font-semibold text-danger">Analitika nuk u ngarkua. Provo përsëri.</p>
       ) : null}

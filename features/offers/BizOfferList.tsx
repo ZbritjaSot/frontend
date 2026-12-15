@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { OfferStatusFilters } from "@/components/ui/OfferStatusFilters";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
+import { OfferListSkeleton } from "@/features/biz/dashboardSkeletons";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useToast } from "@/components/ui/Toast";
 import { BIZ_OFFERS_PAGE_SIZE, type BundleCatalog } from "@/features/offers/bizApi";
@@ -98,9 +98,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
     return (
       <div>
         {header}
-        <Spinner
-          label={isFlyer ? "Duke ngarkuar fletushkat" : "Duke ngarkuar ofertat"}
-        />
+        <OfferListSkeleton flyer={isFlyer} />
       </div>
     );
   }

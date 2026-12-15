@@ -101,6 +101,28 @@ describe("loading skeletons", () => {
       node.className.includes("xl:grid-cols-5"),
     );
     expect(grid?.className).toContain("sm:grid-cols-3");
-    expect(grid?.children).toHaveLength(10);
+    expect(grid?.children).toHaveLength(15);
+  });
+
+  it("fills the category row across the widest frame instead of a handful of chips", () => {
+    for (const Skeleton of [HomePageSkeleton, OfferCatalogueSkeleton, FlyerCatalogueSkeleton, ShopDetailSkeleton]) {
+      const { container, unmount } = render(createElement(Skeleton));
+      const chips = [...container.querySelectorAll("div")].filter((node) =>
+        tokens(node.className).includes("w-[4.75rem]"),
+      );
+      expect(chips.length).toBeGreaterThanOrEqual(15);
+      unmount();
+    }
+  });
+
+  it("only ends the card grids on whole rows at every breakpoint", () => {
+    render(createElement(FlyerCatalogueSkeleton));
+    const root = screen.getByLabelText("Duke ngarkuar fletushkat");
+    const grid = [...root.querySelectorAll("div")].find((node) => node.className.includes("xl:grid-cols-5"));
+    const cards = [...(grid?.children ?? [])].map((card) => card.className);
+    // phones: 6 (3 rows of 2), sm: 9 (3 of 3), lg: 12 (3 of 4), xl: 15 (3 of 5)
+    expect(cards.filter((c) => !c.includes("hidden"))).toHaveLength(6);
+    expect(cards.filter((c) => !c.includes("hidden") || c.includes("sm:grid"))).toHaveLength(9);
+    expect(cards.filter((c) => !c.includes("xl:grid"))).toHaveLength(12);
   });
 });

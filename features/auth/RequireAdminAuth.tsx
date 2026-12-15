@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminShellSkeleton } from "@/features/admin/adminSkeletons";
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -8,7 +9,6 @@ import {
   requireBusinessUser,
   useMe,
 } from "@/hooks/useAuth";
-import { Spinner } from "@/components/ui/Spinner";
 import { loginHref } from "@/lib/loginPath";
 import { employeeMayOpen, isEmployeeUser } from "@/lib/permissions";
 
@@ -58,11 +58,11 @@ export function RequireAdminAuth({ children }: RequireAdminAuthProps) {
   }, [user, error, isLoading, isError, router, pathname]);
 
   if (isLoading) {
-    return <Spinner label="Duke kontrolluar hyrjen" />;
+    return <AdminShellSkeleton />;
   }
 
   if (!requireStaffUser(user) || (isEmployeeUser(user) && !employeeMayOpen(pathname || "/admin"))) {
-    return <Spinner label="Duke ridrejtuar" />;
+    return <AdminShellSkeleton label="Duke ridrejtuar" />;
   }
 
   return children;

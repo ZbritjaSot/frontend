@@ -1,10 +1,10 @@
 "use client";
 
+import { AdminHomeContentSkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, DeleteOutlinedIcon } from "@/components/ui/icons";
 import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
 import { AdminHeroCreateForm } from "@/features/admin/AdminHeroCreateForm";
 import { AdminSections } from "@/features/admin/AdminSections";
 import { DragList } from "@/features/admin/DragList";
@@ -79,7 +79,7 @@ export function AdminHome() {
 
       {home.isPending && !home.data ? (
         <div className="mt-6">
-          <Spinner label="Duke ngarkuar kryefaqen" />
+          <AdminHomeContentSkeleton />
         </div>
       ) : home.isError && !home.data ? (
         <p className={`${panelLead} mt-6`}>

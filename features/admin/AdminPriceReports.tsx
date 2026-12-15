@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminRowsSkeleton } from "@/features/admin/adminSkeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useToast } from "@/components/ui/Toast";
 import { FlagOutlinedIcon, MailOutlinedIcon, OpenInNewOutlinedIcon } from "@/components/ui/icons";
@@ -88,9 +88,7 @@ export function AdminPriceReports() {
           }}
         />
         {offers.isLoading ? (
-          <div className="p-6">
-            <Spinner label="Duke ngarkuar raportimet" />
-          </div>
+          <AdminRowsSkeleton label="Duke ngarkuar raportimet" bordered={false} />
         ) : offers.isError ? (
           <div className="grid gap-3 p-6">
             <p className={panelLead}>{validationMessage(offers.error, "Raportimet nuk u ngarkuan.")}</p>
@@ -264,7 +262,7 @@ function ReportedOfferRow({ offer }: { offer: ReportedOffer }) {
       {expanded ? (
         <div id={panelId} className="rounded-xl bg-sunken p-3">
           {reports.isLoading ? (
-            <Spinner label="Duke ngarkuar mesazhet" />
+            <AdminRowsSkeleton label="Duke ngarkuar mesazhet" rows={2} bordered={false} />
           ) : reports.isError ? (
             <p className={panelLead}>{validationMessage(reports.error, "Mesazhet nuk u ngarkuan.")}</p>
           ) : (

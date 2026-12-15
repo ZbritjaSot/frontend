@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/ui/Spinner";
+import { NotificationSettingsSkeleton } from "@/features/biz/dashboardSkeletons";
 import { Switch } from "@/features/business/OpeningHoursForm";
 import { useAccountNotificationSettings, useUpdateAccountNotificationSettings } from "@/hooks/useAccountNotifications";
 import { validationMessage } from "@/lib/api";
@@ -25,9 +25,7 @@ export function NotificationSettingsPanel({ mobileNote = false }: { mobileNote?:
       </p>
 
       {settings.isLoading ? (
-        <div className="mt-4">
-          <Spinner label="Duke ngarkuar cilësimet" />
-        </div>
+        <NotificationSettingsSkeleton />
       ) : settings.isError || !settings.data ? (
         <p className={`${panelLead} mt-4`}>
           {validationMessage(settings.error, "Nuk mundëm t’i ngarkojmë cilësimet e njoftimeve.")}

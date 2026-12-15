@@ -2,7 +2,7 @@
 
 import { LockOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
-import { Spinner } from "@/components/ui/Spinner";
+import { AccountSkeleton } from "@/features/biz/dashboardSkeletons";
 import { useMe } from "@/hooks/useAuth";
 
 const micro = "text-xs font-bold tracking-[0.08em] text-muted uppercase";
@@ -20,7 +20,7 @@ export function AccountProfilePanel({
   const { data: user, isLoading, isError, refetch } = useMe();
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar profilin" />;
+    return <AccountSkeleton />;
   }
 
   if (isError || !user) {
