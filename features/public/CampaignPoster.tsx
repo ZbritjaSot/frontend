@@ -91,10 +91,13 @@ export function CampaignGrid({
   folders,
   eagerCount = 0,
   columns = CAMPAIGN_GRID_COLUMNS,
+  phoneLimit = Infinity,
 }: {
   folders: PublicFolder[];
   eagerCount?: number;
   columns?: string;
+  /** Two-up phones drop flyers past this count, so the last row is never half empty. */
+  phoneLimit?: number;
 }) {
   if (folders.length === 0) {
     return null;
@@ -103,7 +106,7 @@ export function CampaignGrid({
   return (
     <ul className={campaignGridClass(columns)}>
       {folders.map((folder, index) => (
-        <li key={folder.id} className="min-w-0">
+        <li key={folder.id} className={index >= phoneLimit ? "hidden min-w-0 sm:block" : "min-w-0"}>
           <CampaignPoster folder={folder} eager={index < eagerCount} />
         </li>
       ))}

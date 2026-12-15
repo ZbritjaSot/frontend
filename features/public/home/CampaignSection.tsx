@@ -17,7 +17,7 @@ export function CampaignSection({
   return (
     <Frame className="pt-10 pb-12 sm:pt-12 sm:pb-16">
       <SectionHeading title={title} action={<SeeAll href="/fletushka">Shiko të gjitha</SeeAll>} />
-      <CampaignGrid folders={folders} columns={CAMPAIGN_HOME_GRID_COLUMNS} eagerCount={2} />
+      <CampaignGrid folders={folders} columns={CAMPAIGN_HOME_GRID_COLUMNS} phoneLimit={14} eagerCount={2} />
     </Frame>
   );
 }
