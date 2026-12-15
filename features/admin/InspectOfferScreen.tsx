@@ -15,6 +15,8 @@ import { HiddenBadge } from "@/features/offers/HiddenBadge";
 import {
   useAdminOfferBundle,
   useApproveOffer,
+  useRejectOffer,
+  useSubmitStaffOffer,
   useTakeDownOffer,
 } from "@/hooks/useAdminOffers";
 import { useMe } from "@/hooks/useAuth";
@@ -46,11 +48,15 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
   const { data: me } = useMe();
   const isEmployee = isEmployeeUser(me);
   const approveMutation = useApproveOffer();
+  const rejectMutation = useRejectOffer();
+  const submitMutation = useSubmitStaffOffer();
   const takeDownMutation = useTakeDownOffer();
   const { showToast } = useToast();
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [confirmTakeDown, setConfirmTakeDown] = useState(false);
+  const [confirmReject, setConfirmReject] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
   const [takeDownReason, setTakeDownReason] = useState("");
   const hiddenActions = useHiddenOfferActions({
     onDeleted: () => router.replace("/admin/offers?status=hidden"),
@@ -94,10 +100,38 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
         : "Në pritje";
   // An employee needs a colleague's approval for their own flyer, and cannot edit what is live.
   const canApprove = isPending && !(isEmployee && bundle.created_by === me?.id);
+  const canResubmit =
+    isEmployee && !isHidden && bundle.status === "draft" && bundle.created_by === me?.id;
   const canEdit = !isEmployee || (!isHidden && bundle.status !== "approved");
   const editHref = requestedBack
     ? `/admin/offers/${bundle.id}/edit?back=${encodeURIComponent(requestedBack)}`
     : `/admin/offers/${bundle.id}/edit`;
+
+  function onReject() {
+    setActionError(null);
+    rejectMutation.mutate(
+      { id, reason: rejectReason.trim() },
+      {
+        onSuccess: () => {
+          setConfirmReject(false);
+          setRejectReason("");
+          showToast("Fletushka u kthye për ndryshim.");
+        },
+        onError: (caught) => setActionError(validationMessage(caught, "Nuk mundëm ta kthejmë fletushkën.")),
+      },
+    );
+  }
+
+  function onResubmit() {
+    setActionError(null);
+    submitMutation.mutate(
+      { id },
+      {
+        onSuccess: () => showToast("Fletushka u dërgua për shqyrtim."),
+        onError: (caught) => setActionError(validationMessage(caught, "Nuk mundëm ta dërgojmë fletushkën.")),
+      },
+    );
+  }
 
   async function onApprove() {
     setActionError(null);
@@ -185,6 +219,9 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
               ? "produkt"
               : "produkte"}
           </p>
+          {bundle.creator ? (
+            <p className="m-0 mt-1 text-sm text-muted">Krijuar nga {bundle.creator.name}</p>
+          ) : null}
           {isHidden && bundle.hidden_at ? (
             <p className="col-start-2 m-0 mt-1 text-sm font-semibold text-muted">
               U fsheh më {formatDateShortSq(bundle.hidden_at)}
@@ -227,6 +264,30 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
               onClick={() => setConfirmApprove(true)}
             >
               Aprovo
+            </button>
+          ) : null}
+          {canApprove ? (
+            <button
+              type="button"
+              className={button({ variant: "secondary" })}
+              disabled={rejectMutation.isPending}
+              onClick={() => {
+                setActionError(null);
+                setConfirmReject(true);
+              }}
+            >
+              Ktheje për ndryshim
+            </button>
+          ) : null}
+          {canResubmit ? (
+            <button
+              type="button"
+              className={button()}
+              disabled={submitMutation.isPending}
+              aria-busy={submitMutation.isPending}
+              onClick={onResubmit}
+            >
+              Dërgo për shqyrtim
             </button>
           ) : null}
           {isApproved ? (
@@ -284,6 +345,55 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
           }
         }}
       />
+
+      <Modal
+        open={confirmReject}
+        title="Ktheje për ndryshim"
+        onClose={() => {
+          if (!rejectMutation.isPending) {
+            setConfirmReject(false);
+          }
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className={button({ variant: "secondary" })}
+              disabled={rejectMutation.isPending}
+              onClick={() => setConfirmReject(false)}
+            >
+              Anulo
+            </button>
+            <button
+              type="button"
+              className={button()}
+              disabled={rejectMutation.isPending || rejectReason.trim().length < 3}
+              aria-busy={rejectMutation.isPending}
+              onClick={onReject}
+            >
+              {rejectMutation.isPending ? "Duke dërguar…" : "Ktheje"}
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <p className="m-0 text-sm leading-relaxed text-muted">
+            Kthehet te skicat dhe autori e ndryshon e dërgon përsëri. Biznesi merr email me arsyen.
+          </p>
+          <label className={fieldLabel}>
+            <span>Arsye</span>
+            <textarea
+              className={`${input({ multiline: true })} h-[calc(1.5em*4+1.4rem)] resize-none overflow-y-auto leading-normal`}
+              rows={4}
+              value={rejectReason}
+              maxLength={1000}
+              disabled={rejectMutation.isPending}
+              placeholder="Çfarë duhet ndryshuar…"
+              onChange={(event) => setRejectReason(event.target.value)}
+            />
+          </label>
+        </div>
+      </Modal>
 
       <Modal
         open={confirmTakeDown}

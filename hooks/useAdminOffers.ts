@@ -3,6 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   approveOffer,
+  rejectOffer,
+  submitStaffOffer,
   createAdminOfferBundle,
   deleteHiddenOffer,
   fetchActiveStores,
@@ -134,6 +136,27 @@ export function useApproveOffer() {
       });
     },
   });
+}
+
+function useReviewMutation<TVars extends { id: string }>(mutationFn: (vars: TVars) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: async (_data, { id }) => {
+      await queryClient.invalidateQueries({ queryKey: adminPendingOffersQueryKey });
+      await queryClient.invalidateQueries({ queryKey: adminApprovedOffersQueryKey });
+      await queryClient.invalidateQueries({ queryKey: ["admin", "offer-bundles", "all"] });
+      await queryClient.invalidateQueries({ queryKey: adminOfferBundleQueryKey(id) });
+    },
+  });
+}
+
+export function useRejectOffer() {
+  return useReviewMutation(({ id, reason }: { id: string; reason: string }) => rejectOffer(id, reason));
+}
+
+export function useSubmitStaffOffer() {
+  return useReviewMutation(({ id }: { id: string }) => submitStaffOffer(id));
 }
 
 export function useUpdateAdminOffer(id: string) {

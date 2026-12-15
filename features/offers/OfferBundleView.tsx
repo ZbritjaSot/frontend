@@ -102,7 +102,7 @@ export function OfferBundleView({
         </>
       ) : null}
 
-      {bundle.status === "taken_down" && bundle.rejection_reason ? (
+      {(bundle.status === "taken_down" || bundle.status === "draft") && bundle.rejection_reason ? (
         <p className="m-0 mb-8 text-[0.9375rem] text-danger" role="status">
           Arsyeja: {bundle.rejection_reason}
         </p>

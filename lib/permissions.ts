@@ -4,6 +4,7 @@ import type { User } from "@/types";
 export type AdminPermission =
   | "admins.manage"
   | "owners.set-password"
+  | "managers.manage"
   | "audit.view-privileged";
 
 export function isSuperAdmin(user: User | undefined | null): boolean {

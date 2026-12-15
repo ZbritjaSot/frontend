@@ -103,9 +103,16 @@ const baseNav: AdminNavItem[] = [
     group: "Llogaria",
   },
   {
+    href: "/admin/managers",
+    permission: "managers.manage",
+    label: "Menaxherët",
+    icon: <PersonOutlinedIcon fontSize="small" />,
+    group: "Llogaria",
+  },
+  {
     href: "/admin/employees",
     permission: "admins.manage",
-    label: "Punonjësit",
+    label: "Staf",
     icon: <PersonOutlinedIcon fontSize="small" />,
     group: "Llogaria",
   },
@@ -150,11 +157,12 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
   return (
     <DashboardShell
       area="admin"
+      label={employee ? "Staf" : undefined}
       nav={nav}
       showLogout
       headerAction={<NotificationBell settingsHref="/admin/profile" />}
       identity={
-        user ? { name: user.name?.trim() || user.email, roleLabel: isSuperAdmin(user) ? "Super Administrator" : employee ? "Punonjës" : "Administrator" } : undefined
+        user ? { name: user.name?.trim() || user.email, roleLabel: isSuperAdmin(user) ? "Super Administrator" : employee ? "Staf" : "Administrator" } : undefined
       }
     >
       {children}

@@ -36,15 +36,15 @@ describe("AdminAccounts as the employees list", () => {
   it("lists employees from their own endpoint with their own wording", async () => {
     show("employees");
     expect(await screen.findByText("Besa")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Punonjësit" })).toBeTruthy();
-    expect(screen.getByText("Punonjës")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Staf" })).toBeTruthy();
+    expect(screen.getAllByText("Staf")).toHaveLength(2);
     expect(apiFetch.mock.calls[0][0]).toContain("/admin/employees?");
   });
 
   it("invites an employee through the employees endpoint", async () => {
     show("employees");
     await screen.findByText("Besa");
-    fireEvent.click(screen.getByRole("button", { name: /Shto punonjës/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Shto anëtar stafi/ }));
     fireEvent.change(screen.getByLabelText("Emri"), { target: { value: "Era" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "era@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Krijo llogarinë" }));

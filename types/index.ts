@@ -281,6 +281,8 @@ export type OfferBundle = {
   hidden_at?: string | null;
   /** Staff only: the account that created it, so an employee cannot approve their own. */
   created_by?: string | null;
+  /** Staff only: name of the creator, when a staff member made it. */
+  creator?: { id: string; name: string } | null;
   /** Admin only: who hid it. */
   hidden_by?: { id: string; name: string; email: string } | null;
   cover_gallery_image_id?: string | null;

@@ -4,7 +4,7 @@ import { RequirePermission } from "@/features/auth/RequirePermission";
 import { PageWidth } from "@/components/chrome/PageWidth";
 
 export const metadata: Metadata = {
-  title: "Punonjësit",
+  title: "Staf",
   robots: { index: false, follow: false },
 };
 

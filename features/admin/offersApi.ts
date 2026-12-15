@@ -45,6 +45,21 @@ export async function approveOffer(id: string): Promise<OfferBundle> {
   return payload.data;
 }
 
+export async function rejectOffer(id: string, reason: string): Promise<OfferBundle> {
+  const payload = await apiFetch<BundlePayload>(`/admin/offer-bundles/${id}/reject`, {
+    method: "POST",
+    auth: true,
+    body: JSON.stringify({ reason }),
+  });
+  return payload.data;
+}
+
+/** An employee sends their own draft back for review. */
+export async function submitStaffOffer(id: string): Promise<OfferBundle> {
+  const payload = await apiFetch<BundlePayload>(`/admin/offer-bundles/${id}/submit`, { method: "POST", auth: true });
+  return payload.data;
+}
+
 export async function fetchApprovedOffers(
   page = 1,
   perPage = PENDING_OFFERS_PAGE_SIZE,

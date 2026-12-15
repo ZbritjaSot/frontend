@@ -39,16 +39,16 @@ const COPY = {
   },
   employees: {
     key: ["admin", "employees"] as const,
-    title: "Punonjësit",
-    add: "Shto punonjës",
+    title: "Staf",
+    add: "Shto anëtar stafi",
     lead:
-      "Punonjësit shtojnë dhe shqyrtojnë fletushka e oferta për çdo biznes, por nuk ndryshojnë bizneset, abonimet apo cilësimet. Fletushka e tyre aprovohet nga një koleg ose administrator. Llogaria e re merr me email një link për të vendosur fjalëkalimin (vlen 3 ditë).",
-    roleLabel: "Punonjës",
-    empty: "Ende pa punonjës.",
-    notFound: "Nuk u gjet asnjë punonjës.",
-    loading: "Duke ngarkuar punonjësit",
-    loadError: "Nuk mundëm t’i ngarkojmë punonjësit.",
-    deleteTitle: "Fshi punonjësin?",
+      "Stafi shton dhe shqyrtojnë fletushka e oferta për çdo biznes, por nuk ndryshojnë bizneset, abonimet apo cilësimet. Fletushka e tyre aprovohet nga një koleg ose administrator. Llogaria e re merr me email një link për të vendosur fjalëkalimin (vlen 3 ditë).",
+    roleLabel: "Staf",
+    empty: "Ende pa staf.",
+    notFound: "Nuk u gjet asnjë anëtar stafi.",
+    loading: "Duke ngarkuar stafin",
+    loadError: "Nuk mundëm ta ngarkojmë stafin.",
+    deleteTitle: "Fshi anëtarin e stafit?",
   },
 } as const;
 

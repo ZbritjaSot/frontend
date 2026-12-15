@@ -215,7 +215,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                       >
                         {bundleDisplayTitle(bundle)}
                       </Link>
-                      {bundle.status === "taken_down" && bundle.rejection_reason ? (
+                      {(bundle.status === "taken_down" || bundle.status === "draft") && bundle.rejection_reason ? (
                         <p className={`m-0 truncate text-sm font-semibold text-danger ${dataCell.titleText}`}>
                           {bundle.rejection_reason}
                         </p>
