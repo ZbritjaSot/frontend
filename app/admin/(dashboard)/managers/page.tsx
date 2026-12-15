@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdminManagers } from "@/features/admin/AdminManagers";
+import { RequirePermission } from "@/features/auth/RequirePermission";
 import { PageWidth } from "@/components/chrome/PageWidth";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminManagersPage() {
-  return <PageWidth variant="list"><AdminManagers /></PageWidth>;
+  return <PageWidth variant="list">
+      <RequirePermission permission="managers.manage">
+        <AdminManagers />
+      </RequirePermission>
+    </PageWidth>;
 }

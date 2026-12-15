@@ -12,9 +12,12 @@ import { latestExpiredSubscriptions } from "@/features/admin/expiredSubscription
 import { fetchOpenPriceReportCount } from "@/features/admin/priceReportsApi";
 import { usePendingOffers } from "@/hooks/useAdminOffers";
 import { useMe } from "@/hooks/useAuth";
+import { hasPermission, isSuperAdmin, type AdminPermission } from "@/lib/permissions";
 import { useAdminSubscriptions } from "@/hooks/useAdminSubscriptions";
 
-const baseNav: DashboardNavItem[] = [
+type AdminNavItem = DashboardNavItem & { permission?: AdminPermission };
+
+const baseNav: AdminNavItem[] = [
   {
     href: "/admin",
     label: "Paneli",
@@ -93,7 +96,15 @@ const baseNav: DashboardNavItem[] = [
     group: "Rritja",
   },
   {
+    href: "/admin/accounts",
+    permission: "admins.manage",
+    label: "Administratorët",
+    icon: <PersonOutlinedIcon fontSize="small" />,
+    group: "Llogaria",
+  },
+  {
     href: "/admin/managers",
+    permission: "managers.manage",
     label: "Menaxherët",
     icon: <AccountTreeOutlinedIcon fontSize="small" />,
     group: "Llogaria",
@@ -118,7 +129,9 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
     enabled: Boolean(user),
   });
 
-  const nav = baseNav.map((item) => {
+  const nav = baseNav
+    .filter((item) => !item.permission || hasPermission(user, item.permission))
+    .map((item) => {
     if (item.href === "/admin/offers") {
       return { ...item, badge: pendingCount, badgeTone: "pending" as const };
     }
@@ -138,7 +151,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
       showLogout
       headerAction={<NotificationBell settingsHref="/admin/profile" />}
       identity={
-        user ? { name: user.name?.trim() || user.email, roleLabel: "Administrator" } : undefined
+        user ? { name: user.name?.trim() || user.email, roleLabel: isSuperAdmin(user) ? "Super Administrator" : "Administrator" } : undefined
       }
     >
       {children}

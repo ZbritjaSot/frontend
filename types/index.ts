@@ -349,12 +349,22 @@ export type ManagerAccount = {
   pending_offers?: ManagerPendingOffer[];
 };
 
+export type AdminAccount = {
+  id: string;
+  name: string;
+  email: string;
+  is_super_admin: boolean;
+  must_change_password: boolean;
+  created_at: string | null;
+};
+
 export type User = {
   id: string;
   name: string;
   email: string;
   must_change_password?: boolean;
   roles?: string[];
+  permissions?: string[];
 };
 
 export type Paginated<T> = {

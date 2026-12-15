@@ -21,6 +21,8 @@ export type AuditAction =
   | "priority_off"
   | "open_all_hours_on"
   | "open_all_hours_off"
+  | "admin_created"
+  | "admin_removed"
   | "manager_assigned"
   | "manager_removed"
   | "newsletter_sent"

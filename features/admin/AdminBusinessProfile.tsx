@@ -5,6 +5,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
+import { useHasPermission } from "@/hooks/useAuth";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Spinner } from "@/components/ui/Spinner";
@@ -124,6 +125,7 @@ function AddressLink({ business }: { business: Business }) {
 }
 
 export function AdminBusinessProfile({ id }: { id: string }) {
+  const canSetOwnerPassword = useHasPermission("owners.set-password");
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("section");
@@ -714,6 +716,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               </button>
             </div>
           </form>
+          {canSetOwnerPassword ? (
           <form className="mt-6 grid max-w-xl gap-4 border-t border-line pt-6" onSubmit={onPassword} noValidate>
             <p className={`m-0 ${micro}`}>Fjalëkalimi</p>
             <p className="m-0 text-sm leading-relaxed text-muted">
@@ -762,6 +765,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               </button>
             </div>
           </form>
+          ) : null}
           <div className="border-t border-line pt-6">
             <MailResends
               businessId={business.id}
