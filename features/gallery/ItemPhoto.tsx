@@ -19,7 +19,7 @@ type PickerTab = "upload" | "mine" | "platform";
 
 const tabs: { id: PickerTab; label: string }[] = [
   { id: "upload", label: "Shto imazh" },
-  { id: "mine", label: "Galeria ime" },
+  { id: "mine", label: "Fotot e biznesit" },
   { id: "platform", label: "Galeria ZbritjaSot" },
 ];
 

@@ -19,7 +19,7 @@ export const MAX_BULK_PICKS = 50;
 
 const sources: { id: GallerySource; label: string }[] = [
   { id: "platform", label: "Galeria ZbritjaSot" },
-  { id: "mine", label: "Galeria ime" },
+  { id: "mine", label: "Fotot e biznesit" },
 ];
 
 export type GalleryMultiPick = {
@@ -245,7 +245,7 @@ export function GalleryMultiPicker({
         ) : (
           <p className="m-0 text-sm text-muted">
             {source === "mine"
-              ? "Nuk ka foto ende në galerinë tënde."
+              ? "Ky biznes nuk ka foto ende."
               : "Nuk u gjet asnjë foto në galerinë e platformës."}
           </p>
         )}

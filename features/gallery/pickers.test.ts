@@ -42,7 +42,7 @@ describe("photo sources", () => {
   it.each(["biz"] as const)("offers %s only an upload and the ZbritjaSot gallery", async (gallery) => {
     const onPick = itemPhoto(gallery);
     expect(screen.getByRole("button", { name: "Shto imazh" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Galeria ime" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fotot e biznesit" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Galeria ZbritjaSot" }));
     fireEvent.click(await screen.findByRole("button", { name: /Qumësht/ }));
@@ -60,7 +60,7 @@ describe("photo sources", () => {
 
   it("keeps the shop's photos for the admin", () => {
     itemPhoto("admin");
-    expect(screen.getByRole("button", { name: "Galeria ime" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fotot e biznesit" })).toBeTruthy();
   });
 
   it("picks several photos from the ZbritjaSot gallery only", async () => {
