@@ -1,10 +1,10 @@
 import { hasRole } from "@/features/auth/api";
-import { isAdminUser } from "@/lib/permissions";
+import { isAdminUser, isEmployeeUser } from "@/lib/permissions";
 import { safeNextPath } from "@/lib/safeNextPath";
 import type { User } from "@/types";
 
 export function hasDashboardRole(user: User): boolean {
-  return isAdminUser(user) || hasRole(user, "business") || hasRole(user, "manager");
+  return isAdminUser(user) || isEmployeeUser(user) || hasRole(user, "business") || hasRole(user, "manager");
 }
 
 /**
@@ -14,6 +14,10 @@ export function hasDashboardRole(user: User): boolean {
 export function postLoginPath(user: User, rawNext?: string | null): string {
   if (isAdminUser(user)) {
     return safeNextPath(rawNext, "/admin", ["/admin"]);
+  }
+
+  if (isEmployeeUser(user)) {
+    return safeNextPath(rawNext, "/admin/offers", ["/admin"]);
   }
 
   if (hasRole(user, "business") || hasRole(user, "manager")) {

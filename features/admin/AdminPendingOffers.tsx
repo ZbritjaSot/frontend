@@ -11,6 +11,8 @@ import { useToast } from "@/components/ui/Toast";
 import { PENDING_OFFERS_PAGE_SIZE } from "@/features/admin/offersApi";
 import { bundleDisplayTitle, OFFER_STATUS_LABEL, publicBundlePath, OFFER_STATUS_HINT } from "@/features/offers/status";
 import { useApproveOffer, usePendingOffers } from "@/hooks/useAdminOffers";
+import { useMe } from "@/hooks/useAuth";
+import { isEmployeeUser } from "@/lib/permissions";
 import { formatDateShortSq } from "@/lib/format";
 import { validationMessage } from "@/lib/api";
 import { button, iconButton, offerStatusClass, panelLead } from "@/lib/ui";
@@ -22,10 +24,13 @@ function PendingRow({
   bundle,
   pending,
   onApprove,
+  canApprove,
 }: {
   bundle: OfferBundle;
   pending: boolean;
   onApprove: (bundle: OfferBundle) => void;
+  /** False for an employee's own flyer: someone else has to approve it. */
+  canApprove: boolean;
 }) {
   const count = bundle.items_count ?? bundle.items?.length ?? 0;
 
@@ -66,18 +71,22 @@ function PendingRow({
             <VisibilityOutlinedIcon fontSize="small" />
           </Link>
         </Tooltip>
-        <Tooltip content="Aprovo fletushkën">
-          <button
-            type="button"
-            className={button({ size: "sm" })}
-            aria-label={`Aprovo ${bundleDisplayTitle(bundle)}`}
-            aria-busy={pending}
-            disabled={pending}
-            onClick={() => onApprove(bundle)}
-          >
-            Aprovo
-          </button>
-        </Tooltip>
+        {canApprove ? (
+          <Tooltip content="Aprovo fletushkën">
+            <button
+              type="button"
+              className={button({ size: "sm" })}
+              aria-label={`Aprovo ${bundleDisplayTitle(bundle)}`}
+              aria-busy={pending}
+              disabled={pending}
+              onClick={() => onApprove(bundle)}
+            >
+              Aprovo
+            </button>
+          </Tooltip>
+        ) : (
+          <span className="text-xs font-semibold text-muted">Pret një koleg</span>
+        )}
       </div>
     </li>
   );
@@ -98,6 +107,8 @@ export function AdminPendingOffers({
 }) {
   const { data, isLoading, isError, error, refetch } = usePendingOffers(page, q);
   const approve = useApproveOffer();
+  const { data: me } = useMe();
+  const isEmployee = isEmployeeUser(me);
   const [confirm, setConfirm] = useState<OfferBundle | null>(null);
   const { showToast } = useToast();
   const lastPage = data?.meta?.last_page;
@@ -160,6 +171,7 @@ export function AdminPendingOffers({
                   bundle={bundle}
                   pending={approve.isPending}
                   onApprove={setConfirm}
+                  canApprove={!(isEmployee && bundle.created_by === me?.id)}
                 />
               ))}
             </ul>

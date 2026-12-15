@@ -12,9 +12,10 @@ import { TableSearch } from "@/components/ui/TableSearch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   ADMIN_ACCOUNTS_PAGE_SIZE,
-  createAdminAccount,
-  deleteAdminAccount,
-  fetchAdminAccounts,
+  createStaffAccount,
+  deleteStaffAccount,
+  fetchStaffAccounts,
+  type AccountKind,
 } from "@/features/admin/accountsApi";
 import { useMe } from "@/hooks/useAuth";
 import { validationMessage } from "@/lib/api";
@@ -22,7 +23,34 @@ import { formatDateSq } from "@/lib/format";
 import { button, fieldError, fieldLabel, iconButton, input, pageTitle, panelLead } from "@/lib/ui";
 import type { AdminAccount } from "@/types";
 
-const accountsKey = ["admin", "accounts"] as const;
+const COPY = {
+  admins: {
+    key: ["admin", "accounts"] as const,
+    title: "Administratorët",
+    add: "Shto administrator",
+    lead:
+      "Administratorët menaxhojnë përmbajtjen dhe moderimin, por nuk shohin menaxherët apo veprimet e super administratorit. Llogaria e re merr me email një link për të vendosur fjalëkalimin (vlen 3 ditë).",
+    roleLabel: "Administrator",
+    empty: "Ende pa administratorë.",
+    notFound: "Nuk u gjet asnjë administrator.",
+    loading: "Duke ngarkuar administratorët",
+    loadError: "Nuk mundëm t’i ngarkojmë administratorët.",
+    deleteTitle: "Fshi administratorin?",
+  },
+  employees: {
+    key: ["admin", "employees"] as const,
+    title: "Punonjësit",
+    add: "Shto punonjës",
+    lead:
+      "Punonjësit shtojnë dhe shqyrtojnë fletushka e oferta për çdo biznes, por nuk ndryshojnë bizneset, abonimet apo cilësimet. Fletushka e tyre aprovohet nga një koleg ose administrator. Llogaria e re merr me email një link për të vendosur fjalëkalimin (vlen 3 ditë).",
+    roleLabel: "Punonjës",
+    empty: "Ende pa punonjës.",
+    notFound: "Nuk u gjet asnjë punonjës.",
+    loading: "Duke ngarkuar punonjësit",
+    loadError: "Nuk mundëm t’i ngarkojmë punonjësit.",
+    deleteTitle: "Fshi punonjësin?",
+  },
+} as const;
 
 function accountError(error: unknown, fallback: string): string {
   const message = validationMessage(error, fallback);
@@ -38,7 +66,9 @@ function accountError(error: unknown, fallback: string): string {
   return message;
 }
 
-export function AdminAccounts() {
+export function AdminAccounts({ kind = "admins" }: { kind?: AccountKind }) {
+  const copy = COPY[kind];
+  const accountsKey = copy.key;
   const queryClient = useQueryClient();
   const { data: me } = useMe();
   const [page, setPage] = useState(1);
@@ -52,7 +82,7 @@ export function AdminAccounts() {
 
   const accounts = useQuery({
     queryKey: [...accountsKey, page, q],
-    queryFn: () => fetchAdminAccounts(page, q),
+    queryFn: () => fetchStaffAccounts(kind, page, q),
   });
 
   useEffect(() => {
@@ -69,7 +99,7 @@ export function AdminAccounts() {
   }, [query]);
 
   const create = useMutation({
-    mutationFn: createAdminAccount,
+    mutationFn: (input: { name: string; email: string }) => createStaffAccount(kind, input),
     onSuccess: async (account) => {
       setCreating(false);
       setName("");
@@ -80,7 +110,7 @@ export function AdminAccounts() {
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => deleteAdminAccount(id),
+    mutationFn: (id: string) => deleteStaffAccount(kind, id),
     onSuccess: async () => {
       setPendingDelete(null);
       await queryClient.invalidateQueries({ queryKey: accountsKey });
@@ -109,24 +139,22 @@ export function AdminAccounts() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <h1 className={`${pageTitle} mb-0!`}>Administratorët</h1>
+        <h1 className={`${pageTitle} mb-0!`}>{copy.title}</h1>
         <button className={button()} type="button" onClick={() => setCreating(true)}>
           <AddOutlinedIcon fontSize="small" />
-          Shto administrator
+          {copy.add}
         </button>
       </div>
       <p className={`${panelLead} -mt-2 mb-4`}>
-        Administratorët menaxhojnë përmbajtjen dhe moderimin, por nuk shohin menaxherët apo
-        veprimet e super administratorit. Llogaria e re merr me email një link për të vendosur
-        fjalëkalimin (vlen 3 ditë).
+        {copy.lead}
       </p>
 
       {accounts.isLoading ? (
-        <Spinner label="Duke ngarkuar administratorët" />
+        <Spinner label={copy.loading} />
       ) : accounts.isError ? (
         <div className="max-w-[40rem]">
           <p className={panelLead}>
-            {validationMessage(accounts.error, "Nuk mundëm t’i ngarkojmë administratorët.")}
+            {validationMessage(accounts.error, copy.loadError)}
           </p>
           <button className={button({ variant: "secondary" })} type="button" onClick={() => accounts.refetch()}>
             Provo përsëri
@@ -137,7 +165,7 @@ export function AdminAccounts() {
           <TableSearch value={query} onChange={setQuery} label="Kërko emrin ose emailin" />
           {rows.length === 0 ? (
             <p className="m-0 px-4 py-6 text-sm leading-relaxed text-muted">
-              {q === "" ? "Ende pa administratorë." : "Nuk u gjet asnjë administrator."}
+              {q === "" ? copy.empty : copy.notFound}
             </p>
           ) : (
             <ul className="m-0 list-none p-0">
@@ -156,7 +184,7 @@ export function AdminAccounts() {
                       </p>
                       <p className={`m-0 flex flex-wrap items-center gap-2 text-sm ${dataCell.meta}`}>
                         <span className="rounded-full border border-line bg-sunken px-2.5 py-1 font-semibold">
-                          {account.is_super_admin ? "Super administrator" : "Administrator"}
+                          {account.is_super_admin ? "Super administrator" : copy.roleLabel}
                         </span>
                         {account.must_change_password ? (
                           <span className="text-muted">Pret hyrjen e parë</span>
@@ -203,7 +231,7 @@ export function AdminAccounts() {
 
       <Modal
         open={creating}
-        title="Shto administrator"
+        title={copy.add}
         size="md"
         onClose={closeCreate}
         footer={
@@ -237,7 +265,7 @@ export function AdminAccounts() {
       <ConfirmModal
         open={pendingDelete !== null}
         danger
-        title="Fshi administratorin?"
+        title={copy.deleteTitle}
         message={
           remove.isError
             ? accountError(remove.error, "Nuk mundëm ta fshijmë llogarinë.")

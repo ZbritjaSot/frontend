@@ -16,6 +16,7 @@ describe("hasDashboardRole", () => {
     expect(hasDashboardRole(userWithRoles(["admin"]))).toBe(true);
     expect(hasDashboardRole(userWithRoles(["business"]))).toBe(true);
     expect(hasDashboardRole(userWithRoles(["manager"]))).toBe(true);
+    expect(hasDashboardRole(userWithRoles(["employee"]))).toBe(true);
     expect(hasDashboardRole(userWithRoles(["viewer"]))).toBe(false);
   });
 });

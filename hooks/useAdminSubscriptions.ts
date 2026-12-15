@@ -15,10 +15,11 @@ export const adminSubscriptionsQueryKey = [
 ] as const;
 export const adminBusinessesQueryKey = ["admin", "businesses"] as const;
 
-export function useAdminSubscriptions(q = "") {
+export function useAdminSubscriptions(q = "", enabled = true) {
   return useQuery({
     queryKey: [...adminSubscriptionsQueryKey, q],
     queryFn: () => fetchAdminSubscriptions({ q }),
+    enabled,
   });
 }
 

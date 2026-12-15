@@ -4,12 +4,13 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   isUnauthenticated,
-  requireAdminUser,
+  requireStaffUser,
   requireBusinessUser,
   useMe,
 } from "@/hooks/useAuth";
 import { Spinner } from "@/components/ui/Spinner";
 import { loginHref } from "@/lib/loginPath";
+import { employeeMayOpen, isEmployeeUser } from "@/lib/permissions";
 
 type RequireAdminAuthProps = {
   children: ReactNode;
@@ -39,7 +40,11 @@ export function RequireAdminAuth({ children }: RequireAdminAuthProps) {
       return;
     }
 
-    if (requireAdminUser(user)) {
+    if (requireStaffUser(user)) {
+      // An employee only has flyers and businesses; anything else goes back to the queue.
+      if (isEmployeeUser(user) && !employeeMayOpen(pathname || "/admin")) {
+        router.replace("/admin/offers");
+      }
       return;
     }
 
@@ -56,7 +61,7 @@ export function RequireAdminAuth({ children }: RequireAdminAuthProps) {
     return <Spinner label="Duke kontrolluar hyrjen" />;
   }
 
-  if (!requireAdminUser(user)) {
+  if (!requireStaffUser(user) || (isEmployeeUser(user) && !employeeMayOpen(pathname || "/admin"))) {
     return <Spinner label="Duke ridrejtuar" />;
   }
 

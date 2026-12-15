@@ -4,7 +4,7 @@ import { clearActingShopId } from "@/features/biz/actingShop";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMe, hasRole, logout as logoutRequest } from "@/features/auth/api";
 import { ApiError } from "@/lib/api";
-import { hasPermission, isAdminUser, type AdminPermission } from "@/lib/permissions";
+import { hasPermission, isAdminUser, isStaffUser, type AdminPermission } from "@/lib/permissions";
 import type { User } from "@/types";
 
 export const meQueryKey = ["auth", "me"] as const;
@@ -45,6 +45,11 @@ export function requireBusinessUser(user: User | undefined): user is User {
 
 export function requireAdminUser(user: User | undefined): user is User {
   return !!user && isAdminUser(user);
+}
+
+/** The admin area gate: admins, super admins and employees. */
+export function requireStaffUser(user: User | undefined): user is User {
+  return !!user && isStaffUser(user);
 }
 
 /** True once the signed-in user holds the permission (always false for regular admins). */

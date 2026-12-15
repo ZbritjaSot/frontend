@@ -17,7 +17,9 @@ import {
   useApproveOffer,
   useTakeDownOffer,
 } from "@/hooks/useAdminOffers";
+import { useMe } from "@/hooks/useAuth";
 import { validationMessage } from "@/lib/api";
+import { isEmployeeUser } from "@/lib/permissions";
 import { safeNextPath } from "@/lib/safeNextPath";
 import { formatDateShortSq } from "@/lib/format";
 import { bundleDisplayTitle, isHiddenOffer, OFFER_STATUS_LABEL, publicBundlePath, OFFER_STATUS_HINT } from "@/features/offers/status";
@@ -41,6 +43,8 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
   const params = useSearchParams();
   const requestedBack = safeNextPath(params.get("back"), "", ["/admin"]);
   const { data: bundle, isLoading, isError, error } = useAdminOfferBundle(id);
+  const { data: me } = useMe();
+  const isEmployee = isEmployeeUser(me);
   const approveMutation = useApproveOffer();
   const takeDownMutation = useTakeDownOffer();
   const { showToast } = useToast();
@@ -88,6 +92,9 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
       : isApproved
         ? "Aktive"
         : "Në pritje";
+  // An employee needs a colleague's approval for their own flyer, and cannot edit what is live.
+  const canApprove = isPending && !(isEmployee && bundle.created_by === me?.id);
+  const canEdit = !isEmployee || (!isHidden && bundle.status !== "approved");
   const editHref = requestedBack
     ? `/admin/offers/${bundle.id}/edit?back=${encodeURIComponent(requestedBack)}`
     : `/admin/offers/${bundle.id}/edit`;
@@ -186,10 +193,12 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={editHref} className={button({ variant: "secondary" })}>
-            Ndrysho
-          </Link>
-          {isHidden ? (
+          {canEdit ? (
+            <Link href={editHref} className={button({ variant: "secondary" })}>
+              Ndrysho
+            </Link>
+          ) : null}
+          {isHidden && !isEmployee ? (
             <>
               <button
                 type="button"
@@ -209,7 +218,7 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
               </button>
             </>
           ) : null}
-          {isPending ? (
+          {canApprove ? (
             <button
               type="button"
               className={button()}
@@ -250,7 +259,7 @@ export function InspectOfferScreen({ id }: InspectOfferScreenProps) {
         imageDownloadPath={`/admin/offer-bundles/${bundle.id}`}
       />
 
-      {bundle.status === "approved" || bundle.status === "taken_down" ? (
+      {!isEmployee && (bundle.status === "approved" || bundle.status === "taken_down") ? (
         <div className="mt-8 max-w-xl">
           <MailResends
             offerBundleId={bundle.id}

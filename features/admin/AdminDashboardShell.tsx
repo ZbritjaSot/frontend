@@ -12,7 +12,7 @@ import { latestExpiredSubscriptions } from "@/features/admin/expiredSubscription
 import { fetchOpenPriceReportCount } from "@/features/admin/priceReportsApi";
 import { usePendingOffers } from "@/hooks/useAdminOffers";
 import { useMe } from "@/hooks/useAuth";
-import { hasPermission, isSuperAdmin, type AdminPermission } from "@/lib/permissions";
+import { employeeMayOpen, hasPermission, isEmployeeUser, isSuperAdmin, type AdminPermission } from "@/lib/permissions";
 import { useAdminSubscriptions } from "@/hooks/useAdminSubscriptions";
 
 type AdminNavItem = DashboardNavItem & { permission?: AdminPermission };
@@ -103,6 +103,13 @@ const baseNav: AdminNavItem[] = [
     group: "Llogaria",
   },
   {
+    href: "/admin/employees",
+    permission: "admins.manage",
+    label: "Punonjësit",
+    icon: <PersonOutlinedIcon fontSize="small" />,
+    group: "Llogaria",
+  },
+  {
     href: "/admin/profile",
     label: "Profili",
     icon: <PersonOutlinedIcon fontSize="small" />,
@@ -113,16 +120,19 @@ const baseNav: AdminNavItem[] = [
 export function AdminDashboardShell({ children }: { children: ReactNode }) {
   const { data: user } = useMe();
   const { data } = usePendingOffers();
-  const { data: subscriptions } = useAdminSubscriptions();
+  const employee = isEmployeeUser(user);
+  // An employee has no subscriptions or reports; skip those calls so nothing 403s.
+  const { data: subscriptions } = useAdminSubscriptions("", !employee);
   const pendingCount = data?.meta?.total ?? data?.data?.length ?? 0;
   const expiredCount = latestExpiredSubscriptions(subscriptions?.data ?? []).length;
   const { data: openReports = 0 } = useQuery({
     queryKey: ["admin", "price-reports", "summary"],
     queryFn: fetchOpenPriceReportCount,
-    enabled: Boolean(user),
+    enabled: Boolean(user) && !employee,
   });
 
   const nav = baseNav
+    .filter((item) => !employee || (item.href !== "/admin" && employeeMayOpen(item.href)))
     .filter((item) => !item.permission || hasPermission(user, item.permission))
     .map((item) => {
     if (item.href === "/admin/offers") {
@@ -144,7 +154,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
       showLogout
       headerAction={<NotificationBell settingsHref="/admin/profile" />}
       identity={
-        user ? { name: user.name?.trim() || user.email, roleLabel: isSuperAdmin(user) ? "Super Administrator" : "Administrator" } : undefined
+        user ? { name: user.name?.trim() || user.email, roleLabel: isSuperAdmin(user) ? "Super Administrator" : employee ? "Punonjës" : "Administrator" } : undefined
       }
     >
       {children}
