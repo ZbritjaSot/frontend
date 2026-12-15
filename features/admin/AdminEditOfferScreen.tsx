@@ -1,9 +1,9 @@
 "use client";
 
+import { OfferFormSkeleton } from "@/features/biz/dashboardSkeletons";
 import { ArrowBackIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Spinner } from "@/components/ui/Spinner";
 import { OfferForm } from "@/features/offers/OfferForm";
 import { OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
 import { useAdminOfferBundle } from "@/hooks/useAdminOffers";
@@ -21,7 +21,7 @@ export function AdminEditOfferScreen({ id }: { id: string }) {
     : `/admin/offers/${id}`;
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar fletushkën" />;
+    return <OfferFormSkeleton />;
   }
 
   if (isError || !bundle) {

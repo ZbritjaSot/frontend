@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, DeleteOutlinedIcon, EditOutlinedIcon, LockOpenOutlinedIcon, LockOutlinedIcon, PlaceOutlinedIcon } from "@/components/ui/icons";
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { dataCell, dataRowCard } from "@/components/ui/DataRow";
@@ -117,7 +117,7 @@ export function AdminCities() {
       <div>
         {header}
         {liveRegion}
-        <Spinner label="Duke ngarkuar qytetet" />
+        <AdminTableSkeleton label="Duke ngarkuar qytetet" columns={3} />
       </div>
     );
   }

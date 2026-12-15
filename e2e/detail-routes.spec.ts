@@ -4,7 +4,6 @@ import {
   bizEmail,
   login,
   logout,
-  managerEmail,
   password,
 } from "./helpers/auth";
 import {
@@ -19,7 +18,6 @@ test.beforeEach(() => {
   clearLaravelCache();
   // Recover if a previous interrupted password test left the seed user mutated.
   setPassword(bizEmail, password);
-  setPassword(managerEmail, password);
 });
 
 test("biz flyer and offer detail/edit routes load for drafts", async ({
@@ -117,42 +115,6 @@ test("admin business detail/address and pending offer edit load", async ({
       page.getByRole("heading", { name: "Ndrysho fletushkën" }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Përditëso" })).toBeVisible();
-  } finally {
-    if (created && !page.isClosed()) {
-      clearLaravelCache();
-      await logout(page).catch(() => undefined);
-      await login(page, "/login", bizEmail, /\/biz$/);
-      await deleteBundle(page, created);
-    }
-  }
-});
-
-test("manager review detail and edit load for a pending flyer", async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
-  const stamp = Date.now();
-  const title = `E2E manager review ${stamp}`;
-  const product = `E2E manager product ${stamp}`;
-  let created: string | null = null;
-
-  try {
-    await login(page, "/login", bizEmail, /\/biz$/);
-    created = await createDraftBundle(page, "flyers", title, product);
-    await page.goto("/biz/flyers");
-    await submitBundle(page, title);
-    await logout(page);
-
-    clearLaravelCache();
-    await login(page, "/login", managerEmail, /\/biz$/);
-    await page.goto(`/biz/review/${created}`);
-    await expect(page.getByText("Diçka shkoi keq")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ndrysho" })).toBeVisible();
-
-    await page.goto(`/biz/review/${created}/edit`);
-    await expect(page.getByText("Diçka shkoi keq")).toHaveCount(0);
-    await expect(page.getByLabel("Titulli i fletushkës")).toHaveValue(title);
   } finally {
     if (created && !page.isClosed()) {
       clearLaravelCache();

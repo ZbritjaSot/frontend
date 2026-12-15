@@ -9,6 +9,7 @@ import { checkInput, offerStatusClass, panelLead } from "@/lib/ui";
 import type { OfferBundle } from "@/types";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { CellLabel, dataCell, dataRowCard } from "@/components/ui/DataRow";
+import { DownloadImageButton } from "@/features/offers/DownloadImageButton";
 
 type OfferBundleViewProps = {
   bundle: OfferBundle;
@@ -22,6 +23,11 @@ type OfferBundleViewProps = {
   selectedIds?: string[];
   onToggleItem?: (id: string) => void;
   selectionDisabled?: boolean;
+  /**
+   * Reviewers only (admin): the API path of this bundle. Shows the flyer image and a
+   * download button on it and on every product photo, so a bad upload can be fixed.
+   */
+  imageDownloadPath?: string;
 };
 
 export function OfferBundleView({
@@ -32,6 +38,7 @@ export function OfferBundleView({
   selectedIds = [],
   onToggleItem,
   selectionDisabled = false,
+  imageDownloadPath,
 }: OfferBundleViewProps) {
   const items = bundle.items ?? [];
   const selectable = onToggleItem !== undefined;
@@ -95,7 +102,7 @@ export function OfferBundleView({
         </>
       ) : null}
 
-      {bundle.status === "taken_down" && bundle.rejection_reason ? (
+      {(bundle.status === "taken_down" || bundle.status === "draft") && bundle.rejection_reason ? (
         <p className="m-0 mb-8 text-[0.9375rem] text-danger" role="status">
           Arsyeja: {bundle.rejection_reason}
         </p>
@@ -108,6 +115,17 @@ export function OfferBundleView({
             .map((shop) => [shop.name, shop.city].filter(Boolean).join(" · "))
             .join(", ")}
         </p>
+      ) : null}
+
+      {imageDownloadPath && bundle.image ? (
+        <figure className="relative m-0 mb-6 aspect-[1000/1414] w-full max-w-xs overflow-hidden rounded-lg bg-sunken">
+          <Image src={bundle.image.detail_url} alt="Imazhi i fletushkës" fill unoptimized className="object-contain" sizes="320px" />
+          <DownloadImageButton
+            path={`${imageDownloadPath}/image/download`}
+            name={bundle.title}
+            label="Shkarko imazhin e fletushkës"
+          />
+        </figure>
       ) : null}
 
       <h2 className="sr-only">Produktet</h2>
@@ -213,7 +231,16 @@ export function OfferBundleView({
         <ul className="m-0 grid list-none gap-4 p-0">
           {items.map((item) => (
             <li key={item.id} className="grid gap-4 border-b border-line py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-              <ProductThumb name={item.name} url={item.image?.detail_url ?? item.image?.thumb_url} large />
+              <div className="relative h-fit w-full sm:w-32">
+                <ProductThumb name={item.name} url={item.image?.detail_url ?? item.image?.thumb_url} large />
+                {imageDownloadPath && item.image ? (
+                  <DownloadImageButton
+                    path={`${imageDownloadPath}/items/${item.id}/image/download`}
+                    name={item.name}
+                    label={`Shkarko foton e ${item.name}`}
+                  />
+                ) : null}
+              </div>
               <div className="min-w-0">
                 <p className="m-0 text-lg font-bold tracking-[-0.02em]">{item.name}</p>
                 <p className="m-0 mt-1 text-sm text-muted">

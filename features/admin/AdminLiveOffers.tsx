@@ -1,11 +1,11 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { DeleteOutlinedIcon, RestoreIcon, VisibilityOutlinedIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useToast } from "@/components/ui/Toast";
 import { PENDING_OFFERS_PAGE_SIZE, type AdminOfferScope } from "@/features/admin/offersApi";
@@ -45,7 +45,8 @@ export function AdminLiveOffers({
 
   if (isLoading) {
     return (
-      <Spinner
+      <AdminTableSkeleton
+        columns={3}
         label={
           scope === "all"
             ? "Duke ngarkuar ofertat"

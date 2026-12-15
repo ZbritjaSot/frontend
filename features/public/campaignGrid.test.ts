@@ -1,22 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAMPAIGN_CARD_COLUMNS,
   CAMPAIGN_CARD_IMAGE_SIZES,
-  CAMPAIGN_GRID_CLASS,
   CAMPAIGN_GRID_COLUMNS,
+  CAMPAIGN_HOME_GRID_COLUMNS,
+  campaignGridClass,
 } from "@/features/public/campaignGrid";
 
 describe("campaign grid", () => {
-  it("goes 1 / 2 / 3 columns and keeps phones and tablets as before", () => {
-    expect(CAMPAIGN_GRID_CLASS).toContain("grid-cols-1");
-    expect(CAMPAIGN_GRID_CLASS).toContain("sm:grid-cols-2");
-    expect(CAMPAIGN_GRID_CLASS).toContain("xl:grid-cols-3");
-    expect(CAMPAIGN_GRID_CLASS).not.toContain("lg:grid-cols-3");
-    expect(CAMPAIGN_GRID_CLASS).toContain(CAMPAIGN_GRID_COLUMNS);
+  it("shows two portrait flyers across on phones and up to five on wide screens", () => {
+    expect(CAMPAIGN_GRID_COLUMNS).toBe("grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5");
+    expect(campaignGridClass(CAMPAIGN_GRID_COLUMNS)).toContain(CAMPAIGN_GRID_COLUMNS);
   });
 
-  it("shrinks the card image column three-up and requests a matching image size", () => {
-    expect(CAMPAIGN_CARD_COLUMNS).toContain("xl:grid-cols-[11rem_minmax(0,1fr)]");
-    expect(CAMPAIGN_CARD_IMAGE_SIZES).toBe("(max-width: 640px) 38vw, (max-width: 1279px) 240px, 176px");
+  it("keeps the homepage five across, so its fifteen flyers make three full rows", () => {
+    expect(CAMPAIGN_HOME_GRID_COLUMNS).toBe("grid-cols-2 sm:grid-cols-3 lg:grid-cols-5");
+  });
+
+  it("requests an image size that matches the columns", () => {
+    expect(CAMPAIGN_CARD_IMAGE_SIZES).toContain("45vw");
+    expect(CAMPAIGN_CARD_IMAGE_SIZES).toContain("230px");
   });
 });

@@ -25,6 +25,7 @@ import {
   weekErrors,
   withDayMode,
 } from "@/lib/openingHours";
+import { HoursSkeleton } from "@/features/biz/dashboardSkeletons";
 import { button, fieldError } from "@/lib/ui";
 import type { OpeningHours, OpeningHoursDay } from "@/types";
 
@@ -51,10 +52,7 @@ export function OpeningHoursForm({ businessId }: { businessId: string | null }) 
         </p>
       </div>
       {hours.isPending ? (
-        <div aria-busy="true" className="grid gap-3">
-          <div className="h-20 animate-pulse rounded-2xl bg-sunken" />
-          <div className="h-64 animate-pulse rounded-2xl bg-sunken" />
-        </div>
+        <HoursSkeleton />
       ) : hours.isError ? (
         <p className={fieldError} role="alert">
           Nuk mundëm ta ngarkojmë orarin.{" "}
@@ -63,7 +61,7 @@ export function OpeningHoursForm({ businessId }: { businessId: string | null }) 
           </button>
         </p>
       ) : (
-        // Keyed on the shop so switching shops (managers) reseeds the editor.
+        // Keyed on the shop so switching shops reseeds the editor.
         <HoursEditor key={hours.data.business_id} initial={hours.data} businessId={businessId} />
       )}
     </section>

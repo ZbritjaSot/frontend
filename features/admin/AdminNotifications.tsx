@@ -1,12 +1,12 @@
 "use client";
 
+import { AdminRowsSkeleton, AdminFormSkeleton } from "@/features/admin/adminSkeletons";
 import { CloseIcon } from "@/components/ui/icons";
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { Tooltip } from "@/components/ui/Tooltip";
 import type { NewsletterPick } from "@/features/admin/newsletterApi";
@@ -304,7 +304,7 @@ function History() {
   return (
     <section className="mt-2">
       {history.isLoading ? (
-        <Spinner label="Duke ngarkuar njoftimet" />
+        <AdminRowsSkeleton label="Duke ngarkuar njoftimet" rows={8} />
       ) : history.isError ? (
         <p className={panelLead}>{validationMessage(history.error, "Nuk mundëm t’i ngarkojmë njoftimet.")}</p>
       ) : items.length === 0 ? (
@@ -504,7 +504,7 @@ export function AdminNotifications() {
   };
 
   if (options.isLoading) {
-    return <Spinner label="Duke ngarkuar" />;
+    return <AdminFormSkeleton />;
   }
 
   if (options.isError || !options.data) {

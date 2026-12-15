@@ -1,7 +1,9 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useSyncExternalStore } from "react";
+import { useEffect, useId, useSyncExternalStore, type ReactNode } from "react";
+import { SelectField } from "@/components/ui/SelectField";
+import { DashboardPageSkeleton } from "@/features/biz/dashboardSkeletons";
 import { fetchBizShops } from "@/features/branches/api";
 import {
   clearActingShopId,
@@ -9,11 +11,10 @@ import {
   subscribeActingShop,
   writeActingShopId,
 } from "@/features/biz/actingShop";
-import { useBizBusiness } from "@/hooks/useBizProfile";
-import { input } from "@/lib/ui";
 import type { CompanyShop } from "@/types";
 
 const labelClass = "m-0 text-[0.6875rem] font-bold tracking-[0.08em] text-muted uppercase";
+export const managerShopsQueryKey = ["biz", "shops"] as const;
 
 function shopLabel(shop: CompanyShop): string {
   const place = shop.city || shop.village;
@@ -24,115 +25,111 @@ function useStoredShopId(): string | null {
   return useSyncExternalStore(subscribeActingShop, readActingShopId, () => null);
 }
 
-/** Pure view. The switcher only ever offers ids from `shops`, the list the server returned. */
+/** Pure view. It only ever offers ids from `shops`, the list the server returned. */
 export function ActingShopView({
   shops,
   selectedId,
   onSelect,
-  loading = false,
-  failed = false,
 }: {
   shops: CompanyShop[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  loading?: boolean;
-  failed?: boolean;
 }) {
   const selectId = useId();
   const current = shops.find((shop) => shop.id === selectedId) ?? null;
 
-  if (loading) {
-    return (
-      <p className="m-0 text-xs text-muted" role="status">
-        Duke ngarkuar dyqanet…
-      </p>
-    );
+  if (shops.length === 0) {
+    return <p className="m-0 text-xs text-muted">Nuk ke lokacione të caktuara.</p>;
   }
-  if (failed || shops.length === 0) {
+
+  if (shops.length === 1) {
     return (
-      <p className="m-0 text-xs text-muted">
-        {failed ? "Dyqanet nuk u ngarkuan." : "Nuk ka dyqane të caktuara."}
-      </p>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className={labelClass}>Lokacioni</p>
+        <p className="m-0 truncate text-sm font-semibold text-ink">{shopLabel(shops[0])}</p>
+      </div>
     );
   }
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={selectId} className={labelClass}>
-        Dyqani aktiv
+        Lokacioni aktiv
       </label>
-      <select
+      <SelectField
         id={selectId}
         value={current?.id ?? ""}
-        onChange={(event) => {
-          const next = shops.find((shop) => shop.id === event.target.value);
-          if (next) {
-            onSelect(next.id);
-          }
-        }}
-        className={`${input({ size: "sm" })} cursor-pointer appearance-auto! text-base sm:text-sm`}
-      >
-        {current ? null : (
-          <option value="" disabled>
-            Zgjidh dyqanin
-          </option>
-        )}
-        {shops.map((shop) => (
-          <option key={shop.id} value={shop.id}>
-            {shopLabel(shop)}
-          </option>
-        ))}
-      </select>
+        onChange={onSelect}
+        options={shops.map((shop) => ({ value: shop.id, label: shopLabel(shop) }))}
+      />
     </div>
   );
 }
 
-export function ManagerShopSwitcher() {
+function useManagerShops() {
   const queryClient = useQueryClient();
   const storedId = useStoredShopId();
-  const shops = useQuery({ queryKey: ["biz", "shops"], queryFn: fetchBizShops });
+  const shops = useQuery({ queryKey: managerShopsQueryKey, queryFn: fetchBizShops });
   const list = shops.data;
+  const valid = list?.some((shop) => shop.id === storedId) === true;
 
   useEffect(() => {
     if (!list) {
       return;
     }
-    // A stored id the server no longer offers would still be sent as X-Shop-Id and 404.
-    if (storedId && !list.some((shop) => shop.id === storedId)) {
-      clearActingShopId();
+    if (valid) {
       return;
     }
-    if (!storedId && list.length === 1) {
-      writeActingShopId(list[0].id);
+    if (storedId) {
+      // A stored id the server no longer offers would still be sent as X-Shop-Id and 404.
+      clearActingShopId();
     }
-  }, [list, storedId]);
+    if (list.length > 0) {
+      const preferred = list.find((shop) => shop.parent_id === null) ?? list[0];
+      writeActingShopId(preferred.id);
+    }
+  }, [list, storedId, valid]);
 
-  return (
-    <ActingShopView
-      shops={shops.data ?? []}
-      selectedId={storedId}
-      loading={shops.isPending}
-      failed={shops.isError}
-      onSelect={(id) => {
-        // Same mechanism as lib/api.ts: localStorage id sent as X-Shop-Id, authorised server-side.
-        writeActingShopId(id);
-        void queryClient.invalidateQueries({ queryKey: ["biz"] });
-        void queryClient.invalidateQueries({ queryKey: ["company-shops"] });
-      }}
-    />
-  );
+  function select(id: string) {
+    writeActingShopId(id);
+    // Everything under ["biz"] and the company lists belong to the previous location.
+    void queryClient.invalidateQueries({ queryKey: ["biz"] });
+    void queryClient.invalidateQueries({ queryKey: ["company-shops"] });
+  }
+
+  return { shops, storedId: valid ? storedId : null, select };
 }
 
-export function ShopReadOnly() {
-  const { data, isPending } = useBizBusiness();
-  const name = data?.name?.trim();
+export function ManagerShopSwitcher() {
+  const { shops, storedId, select } = useManagerShops();
 
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <p className={labelClass}>Dyqani aktiv</p>
-      <p className="m-0 truncate text-sm font-semibold text-ink" title={name || undefined}>
-        {name || (isPending ? "Duke ngarkuar…" : "—")}
+  if (!shops.data) {
+    return null;
+  }
+
+  return <ActingShopView shops={shops.data} selectedId={storedId} onSelect={select} />;
+}
+
+/** Holds the page back until a valid location is chosen, so no request goes out without one. */
+export function ManagerShopGate({ children }: { children: ReactNode }) {
+  const { shops, storedId } = useManagerShops();
+
+  if (shops.isPending) {
+    return <DashboardPageSkeleton />;
+  }
+  if (shops.isError) {
+    return <p className="m-0 text-sm text-muted">Lokacionet nuk u ngarkuan. Rifresko faqen.</p>;
+  }
+  if (shops.data.length === 0) {
+    return (
+      <p className="m-0 text-sm leading-relaxed text-muted">
+        Ende nuk të është caktuar asnjë lokacion. Kërkoji pronarit të biznesit t’i caktojë.
       </p>
-    </div>
-  );
+    );
+  }
+  if (!storedId) {
+    return <DashboardPageSkeleton label="Duke zgjedhur lokacionin" />;
+  }
+
+  return <>{children}</>;
 }

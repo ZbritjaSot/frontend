@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { shopLinks } from "@/features/business/links";
 import { BranchPlaces, PlaceBranchRow } from "@/features/public/BranchPlaces";
-import { CampaignGrid, CampaignPoster } from "@/features/public/CampaignPoster";
+import { CampaignGrid } from "@/features/public/CampaignPoster";
 import { campaignWord, offerWord } from "@/features/public/compose";
 import { DiscoverForm } from "@/features/public/DiscoverForm";
 import { Band, EmptyNote, Frame, Pager, SectionHeading } from "@/features/public/Frame";
@@ -203,12 +203,7 @@ export default async function BusinessPage({
           {folders.length > 0 ? (
             <Band>
               <SectionHeading title="Fletushkat" />
-              <div className="grid gap-4">
-                {flyerPage === 1 ? (
-                  <CampaignPoster folder={folders[0]} layout="feature" eager />
-                ) : null}
-                <CampaignGrid folders={flyerPage === 1 ? folders.slice(1) : folders} />
-              </div>
+              <CampaignGrid folders={folders} eagerCount={flyerPage === 1 ? 2 : 0} />
               <Pager
                 page={flyerPage}
                 lastPage={folderLastPage}

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { campaignWord, offerWord } from "@/features/public/compose";
+import { FlyerPage } from "@/features/public/FlyerPage";
 import { flyerPhoto } from "@/features/public/flyerPhoto";
 import { fetchPublicBusinesses, PUBLIC_BUSINESSES_PAGE_SIZE } from "@/features/offers/api";
-import { DiscountRail, FlyerRail } from "@/features/public/price";
+import { DiscountRail } from "@/features/public/price";
 import { StepRail, type RailNav } from "@/features/public/StepRail";
+import { PartnerLoadMoreSkeleton } from "@/features/public/skeletons";
 import { kicker } from "@/features/public/tone";
 import { ProductVisual, ShopLogo } from "@/features/public/visuals";
 import { normalizePage, uniqueById } from "@/lib/pages";
@@ -91,9 +93,7 @@ export function PartnerBoard({
         ))}
       </div>
       <div ref={sentinel} className="h-8" />
-      {loading ? (
-        <p className="m-0 text-center text-sm font-semibold text-muted">Duke ngarkuar…</p>
-      ) : null}
+      {loading ? <PartnerLoadMoreSkeleton /> : null}
       {failed ? (
         <p className="m-0 text-center">
           <button
@@ -230,16 +230,10 @@ function FlyerSlide({ flyer, inert }: { flyer: PublicFolder; inert: boolean }) {
       className={`${slideWidth} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
     >
       <span className="flex flex-col overflow-hidden rounded-2xl border border-line bg-elevated dark:border-white/10 dark:bg-[#1a2420]">
-        <span className="relative aspect-[5/4] overflow-hidden bg-[#1a2420]">
-          <ProductVisual
-            fill
-            eager
-            wash="plain"
-            name={coverName}
-            imageUrl={photo.thumbUrl}
-            sizes="176px"
-          />
-          <FlyerRail folder={flyer} size="sm" />
+        <span className="relative aspect-[4/5] overflow-hidden bg-sunken">
+          <span className="absolute inset-0 grid place-items-center p-2">
+            <FlyerPage folder={flyer} eager sizes="176px" className="!w-[88%]" />
+          </span>
           <span className="absolute top-2 right-2 z-10">
             <FavoriteButton
               kind="flyer"
@@ -268,7 +262,7 @@ function OfferSlide({ offer, inert }: { offer: PublicOffer; inert: boolean }) {
       className={`${slideWidth} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
     >
       <span className="flex flex-col overflow-hidden rounded-2xl border border-line bg-elevated dark:border-white/10 dark:bg-[#1a2420]">
-        <span className="relative aspect-[5/4] overflow-hidden bg-[#1a2420]">
+        <span className="relative aspect-[4/5] overflow-hidden bg-[#1a2420]">
           <ProductVisual
             fill
             eager

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAdminInvitePath,
   isBizAuthPublicPath,
   isSoftGateEnabled,
   softGateDecision,
@@ -53,6 +54,15 @@ describe("softGateDecision", () => {
     expect(softGateDecision("/biz/reset-password", false)).toEqual({
       action: "next",
     });
+    expect(softGateDecision("/admin/reset-password", false)).toEqual({
+      action: "next",
+    });
     expect(softGateDecision("/login", false)).toEqual({ action: "next" });
+  });
+
+  it("still gates the rest of the admin area", () => {
+    expect(isAdminInvitePath("/admin/reset-password")).toBe(true);
+    expect(isAdminInvitePath("/admin/reset-password-x")).toBe(false);
+    expect(softGateDecision("/admin/accounts", false)).toMatchObject({ action: "redirect" });
   });
 });

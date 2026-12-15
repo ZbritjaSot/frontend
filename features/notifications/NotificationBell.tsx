@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Spinner } from "@/components/ui/Spinner";
+import { InboxSkeleton } from "@/features/biz/dashboardSkeletons";
 import type { InboxNotification } from "@/features/notifications/accountApi";
 import { dashboardPath, inboxTimeLabel, unreadBadge } from "@/features/notifications/inbox";
 import { useAccountInbox, useAccountInboxActions, useAccountUnreadCount } from "@/hooks/useAccountNotifications";
@@ -135,9 +135,7 @@ function InboxPanel({ id, settingsHref, onClose }: { id: string; settingsHref: s
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {inbox.isLoading ? (
-            <div className="p-5">
-              <Spinner label="Duke ngarkuar njoftimet" />
-            </div>
+            <InboxSkeleton />
           ) : inbox.isError ? (
             <p className="m-0 p-5 text-sm text-muted">{validationMessage(inbox.error, "Nuk mundëm t’i ngarkojmë njoftimet.")}</p>
           ) : items.length === 0 ? (

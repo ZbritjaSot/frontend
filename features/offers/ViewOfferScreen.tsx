@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Spinner } from "@/components/ui/Spinner";
+import { OfferViewSkeleton } from "@/features/biz/dashboardSkeletons";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferBundleView } from "@/features/offers/OfferBundleView";
 import { bundleDisplayTitle, canEditOffer, canSubmitOffer, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
@@ -40,7 +40,7 @@ export function ViewOfferScreen({ id, catalog = "flyers" }: ViewOfferScreenProps
   }, [bundle, catalog, id, router]);
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar" />;
+    return <OfferViewSkeleton />;
   }
 
   if (isError || !bundle) {
@@ -142,13 +142,17 @@ export function ViewOfferScreen({ id, catalog = "flyers" }: ViewOfferScreenProps
       ) : null}
 
       {cover ? (
-        <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-2xl bg-sunken">
+        <div
+          className={`relative mb-8 overflow-hidden bg-sunken ${
+            bundle.image ? "aspect-[1000/1414] w-full max-w-xs rounded-lg" : "aspect-[16/7] rounded-2xl"
+          }`}
+        >
           <Image
             src={cover.detail_url}
             alt=""
             fill
             unoptimized
-            className="object-cover"
+            className={bundle.image ? "object-contain" : "object-cover"}
             sizes="(min-width: 768px) 48rem, 100vw"
           />
         </div>

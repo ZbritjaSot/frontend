@@ -79,7 +79,7 @@ const modeButton = (active: boolean) =>
   }`;
 
 /**
- * The per-product discount mode UI shared by the business/manager/admin offer
+ * The per-product discount mode UI shared by the business/admin offer
  * form and the admin standalone hero form: a two-way toggle between price
  * mode (both prices, percent computed and shown read-only) and percent mode
  * (percent only). Switching away from price mode while it holds real prices

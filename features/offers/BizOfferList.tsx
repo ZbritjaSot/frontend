@@ -7,13 +7,10 @@ import { useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { OfferStatusFilters } from "@/components/ui/OfferStatusFilters";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
+import { OfferListSkeleton } from "@/features/biz/dashboardSkeletons";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useToast } from "@/components/ui/Toast";
-import { hasRole } from "@/features/auth/api";
-import { ManagerReview } from "@/features/biz/ManagerReview";
 import { BIZ_OFFERS_PAGE_SIZE, type BundleCatalog } from "@/features/offers/bizApi";
-import { useMe } from "@/hooks/useAuth";
 import { bundleDisplayTitle, canEditOffer, canHideOffer, canSubmitOffer, isHiddenOffer, OFFER_STATUS_LABEL, OFFER_STATUS_HINT } from "@/features/offers/status";
 import { HiddenBadge } from "@/features/offers/HiddenBadge";
 import {
@@ -36,14 +33,12 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [q, setQ] = useState("");
-  const { data: user } = useMe();
-  const manager = !!user && hasRole(user, "manager");
   const basePath = catalog === "flyers" ? "/biz/flyers" : "/biz/offers";
   const isFlyer = catalog === "flyers";
   const { data, isLoading, isError, error, refetch } = useBizOffers(
     page,
     q,
-    !manager,
+    true,
     status,
     catalog,
   );
@@ -71,17 +66,13 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
   const total = data?.meta?.total ?? bundles.length;
 
   useEffect(() => {
-    if (manager || isLoading || lastPage === undefined || page <= lastPage) {
+    if (isLoading || lastPage === undefined || page <= lastPage) {
       return;
     }
     // Persist the clamp so the query key matches the pager. Stops once page <= lastPage.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(lastPage);
-  }, [manager, isLoading, lastPage, page]);
-
-  if (manager) {
-    return <ManagerReview catalog={catalog} />;
-  }
+  }, [isLoading, lastPage, page]);
 
   const header = (
     <>
@@ -107,9 +98,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
     return (
       <div>
         {header}
-        <Spinner
-          label={isFlyer ? "Duke ngarkuar fletushkat" : "Duke ngarkuar ofertat"}
-        />
+        <OfferListSkeleton flyer={isFlyer} />
       </div>
     );
   }
@@ -224,7 +213,7 @@ export function BizOfferList({ catalog = "flyers" }: { catalog?: BundleCatalog }
                       >
                         {bundleDisplayTitle(bundle)}
                       </Link>
-                      {bundle.status === "taken_down" && bundle.rejection_reason ? (
+                      {(bundle.status === "taken_down" || bundle.status === "draft") && bundle.rejection_reason ? (
                         <p className={`m-0 truncate text-sm font-semibold text-danger ${dataCell.titleText}`}>
                           {bundle.rejection_reason}
                         </p>

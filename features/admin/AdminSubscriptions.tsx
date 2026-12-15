@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { HistoryOutlinedIcon, LockOpenOutlinedIcon, LockOutlinedIcon } from "@/components/ui/icons";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -9,7 +10,6 @@ import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
 import { PosMoneyField } from "@/components/ui/PosMoneyField";
 import { SelectField } from "@/components/ui/SelectField";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import {
   useAdminBusinesses,
@@ -265,7 +265,7 @@ export function AdminSubscriptions() {
     return (
       <div>
         {header}
-        <Spinner label="Duke ngarkuar abonimet" />
+        <AdminTableSkeleton label="Duke ngarkuar abonimet" columns={5} />
       </div>
     );
   }

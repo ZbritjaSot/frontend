@@ -8,6 +8,8 @@ import {
   OfferStatusFilters,
   type OfferListStatus,
 } from "@/components/ui/OfferStatusFilters";
+import { useMe } from "@/hooks/useAuth";
+import { isEmployeeUser } from "@/lib/permissions";
 import { pageTitle } from "@/lib/ui";
 
 type AdminOfferView = OfferListStatus | "hidden";
@@ -22,11 +24,14 @@ const ADMIN_FILTERS: readonly (readonly [AdminOfferView, string])[] = [
 export function AdminOffersBoard() {
   const router = useRouter();
   const params = useSearchParams();
+  const { data: me } = useMe();
+  const isEmployee = isEmployeeUser(me);
+  const filters = isEmployee ? ADMIN_FILTERS.filter(([key]) => key !== "hidden") : ADMIN_FILTERS;
   const requested = params.get("status");
   const view: AdminOfferView =
     requested === "all"
       ? ""
-      : requested === "hidden"
+      : requested === "hidden" && !isEmployee
         ? "hidden"
         : requested === "approved" || params.get("view") === "aktive"
           ? "approved"
@@ -65,7 +70,7 @@ export function AdminOffersBoard() {
   return (
     <>
       <h1 className={pageTitle}>Ofertat</h1>
-      <OfferStatusFilters value={view} onChange={setView} options={ADMIN_FILTERS} />
+      <OfferStatusFilters value={view} onChange={setView} options={filters} />
       {view === "pending" ? (
         <AdminPendingOffers
           query={query}

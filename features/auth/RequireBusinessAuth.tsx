@@ -4,10 +4,11 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   isUnauthenticated,
-  requireAdminUser,
+  requireStaffUser,
   requireBusinessUser,
   useMe,
 } from "@/hooks/useAuth";
+import { postLoginPath } from "@/features/auth/postLoginPath";
 import { Spinner } from "@/components/ui/Spinner";
 import { loginHref } from "@/lib/loginPath";
 
@@ -44,8 +45,8 @@ export function RequireBusinessAuth({ children }: RequireBusinessAuthProps) {
     }
 
     // Logged in as admin — send them to the admin panel.
-    if (requireAdminUser(user)) {
-      router.replace("/admin");
+    if (requireStaffUser(user)) {
+      router.replace(postLoginPath(user));
       return;
     }
 

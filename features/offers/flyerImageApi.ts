@@ -1,14 +1,11 @@
 import { apiFetch } from "@/lib/api";
 import type { OfferBundle } from "@/types";
 
-type Audience = "biz" | "admin" | "manager";
+type Audience = "biz" | "admin";
 
 function imagePath(audience: Audience, id: string): string {
   if (audience === "admin") {
     return `/admin/offer-bundles/${id}/image`;
-  }
-  if (audience === "manager") {
-    return `/biz/review/${id}/image`;
   }
   return `/biz/offer-bundles/${id}/image`;
 }

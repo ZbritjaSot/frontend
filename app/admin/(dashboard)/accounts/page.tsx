@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { AdminAccounts } from "@/features/admin/AdminAccounts";
+import { RequirePermission } from "@/features/auth/RequirePermission";
+import { PageWidth } from "@/components/chrome/PageWidth";
+
+export const metadata: Metadata = {
+  title: "Administratorët",
+  robots: { index: false, follow: false },
+};
+
+export default function AdminAccountsPage() {
+  return (
+    <PageWidth variant="list">
+      <RequirePermission permission="admins.manage">
+        <AdminAccounts />
+      </RequirePermission>
+    </PageWidth>
+  );
+}

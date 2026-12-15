@@ -1,10 +1,10 @@
 "use client";
 
+import { SubscribersSkeleton } from "@/features/admin/adminSkeletons";
 import { DeleteOutlinedIcon } from "@/components/ui/icons";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import {
@@ -385,9 +385,7 @@ export function AdminNewsletter() {
           </div>
           <TableSearch value={query} onChange={setQuery} label="Kërko email-in" />
           {subscribersQuery.isLoading ? (
-            <div className="p-5">
-              <Spinner label="Duke ngarkuar abonentët" />
-            </div>
+            <SubscribersSkeleton />
           ) : subscribersQuery.isError ? (
             <p className={`${panelLead} px-5`}>
               {validationMessage(

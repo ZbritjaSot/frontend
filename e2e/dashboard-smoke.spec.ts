@@ -4,7 +4,6 @@ import {
   bizEmail,
   login,
   logout,
-  managerEmail,
 } from "./helpers/auth";
 
 test("business dashboard areas load after login", async ({ page }) => {
@@ -54,7 +53,7 @@ test("admin dashboard areas load after login", async ({ page }) => {
     "/admin/gallery",
     "/admin/home",
     "/admin/home",
-    "/admin/managers",
+    "/admin/accounts",
     "/admin/newsletter",
     "/admin/subscriptions",
     "/admin/audit",
@@ -66,17 +65,5 @@ test("admin dashboard areas load after login", async ({ page }) => {
     await expect(page.getByText("Diçka shkoi keq")).toHaveCount(0);
   }
 
-  await logout(page);
-});
-
-test("manager review area loads after login", async ({ page }) => {
-  await login(page, "/login", managerEmail, /\/biz$/);
-  await page.goto("/biz/review/new");
-  await expect(page).toHaveURL(/\/biz\/review/);
-  await expect(page.getByText("Diçka shkoi keq")).toHaveCount(0);
-  await page.goto("/biz/profile");
-  await expect(page).toHaveURL(/\/biz\/profile/);
-  await expect(page.getByText("Menaxher")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Ndrysho fjalëkalimin/i })).toBeVisible();
   await logout(page);
 });

@@ -5,10 +5,8 @@ import Image from "next/image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { uploadManagerGallery } from "@/features/biz/managerApi";
 import { uploadAdminGallery, uploadBizGallery } from "@/features/gallery/api";
 import {
-  bizGalleryQueryKey,
   useGalleryPhotos,
   type GalleryAudience,
 } from "@/features/gallery/useGalleryPhotos";
@@ -17,13 +15,11 @@ import { validationMessage } from "@/lib/api";
 import { button, fieldError, fieldLabel, input } from "@/lib/ui";
 import type { OfferImage } from "@/types";
 
-export { bizGalleryQueryKey };
-
 type PickerTab = "upload" | "mine" | "platform";
 
 const tabs: { id: PickerTab; label: string }[] = [
   { id: "upload", label: "Shto imazh" },
-  { id: "mine", label: "Galeria ime" },
+  { id: "mine", label: "Fotot e biznesit" },
   { id: "platform", label: "Galeria ZbritjaSot" },
 ];
 
@@ -48,6 +44,8 @@ export function ItemPhoto({
   onClear: () => void;
 }) {
   const queryClient = useQueryClient();
+  /** Only the admin browses a shop's own photos; a business uploads or uses the ZbritjaSot gallery. */
+  const visibleTabs = gallery === "admin" ? tabs : tabs.filter((item) => item.id !== "mine");
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PickerTab>("upload");
@@ -117,24 +115,19 @@ export function ItemPhoto({
     setBusy(true);
     try {
       const image =
-        gallery === "manager" && businessId
-          ? await uploadManagerGallery(businessId, file, cleanTitle)
-          : gallery === "admin" && businessId
-            ? await uploadAdminGallery(businessId, file, cleanTitle)
-            : await uploadBizGallery(file, cleanTitle);
-      await queryClient.invalidateQueries({
-        queryKey:
-          gallery === "manager" && businessId
-            ? (["biz", "review", "gallery", businessId] as const)
-            : gallery === "admin" && businessId
-              ? (["admin", "gallery", businessId] as const)
-              : bizGalleryQueryKey,
-      });
-      setPendingFile(null);
+        gallery === "admin" && businessId
+          ? await uploadAdminGallery(businessId, file, cleanTitle)
+          : await uploadBizGallery(file, cleanTitle);
       onPick(image);
-      setTab("mine");
-      setSearch("");
-      setQ("");
+      if (gallery === "admin") {
+        await queryClient.invalidateQueries({ queryKey: ["admin", "gallery", businessId] });
+        setPendingFile(null);
+        setTab("mine");
+        setSearch("");
+        setQ("");
+      } else {
+        close();
+      }
     } catch (caught) {
       setError(validationMessage(caught, "Fotoja nuk u ngarkua."));
     } finally {
@@ -253,7 +246,7 @@ export function ItemPhoto({
         ) : null}
 
         <div className="mb-4 flex gap-1 border-b border-line">
-          {tabs.map((item) => {
+          {visibleTabs.map((item) => {
             const active = tab === item.id;
             return (
               <button

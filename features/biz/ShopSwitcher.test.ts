@@ -1,43 +1,35 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ActingShopView } from "@/features/biz/ShopSwitcher";
 
 afterEach(cleanup);
+import { ActingShopView } from "@/features/biz/ShopSwitcher";
+import type { CompanyShop } from "@/types";
 
-const shops = [
-  { id: "a", name: "Albi Mall", city: "Prishtinë" },
-  { id: "b", name: "Albi Ferizaj" },
+const shops: CompanyShop[] = [
+  { id: "a", name: "Viva", city: "Prishtinë", parent_id: null },
+  { id: "b", name: "Viva", city: "Pejë", parent_id: "a" },
 ];
 
 describe("ActingShopView", () => {
-  it("lists only the server-provided shops and reports the picked id", () => {
+  it("offers only the given locations and reports the pick", () => {
     const onSelect = vi.fn();
     render(createElement(ActingShopView, { shops, selectedId: "a", onSelect }));
-    const select = screen.getByLabelText("Dyqani aktiv") as HTMLSelectElement;
-    expect(select.value).toBe("a");
-    expect(Array.from(select.options).map((o) => o.value)).toEqual(["a", "b"]);
-    fireEvent.change(select, { target: { value: "b" } });
+    fireEvent.click(screen.getByRole("button", { name: /Lokacioni aktiv/ }));
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("option", { name: "Viva · Pejë" }));
     expect(onSelect).toHaveBeenCalledWith("b");
   });
 
-  it("asks to choose when the stored id is not in the list, and never emits unknown ids", () => {
-    const onSelect = vi.fn();
-    render(createElement(ActingShopView, { shops, selectedId: "stale", onSelect }));
-    const select = screen.getByLabelText("Dyqani aktiv") as HTMLSelectElement;
-    expect(select.value).toBe("");
-    expect(Array.from(select.options).map((o) => o.value)).toEqual(["", "a", "b"]);
-    fireEvent.change(select, { target: { value: "evil" } });
-    expect(onSelect).not.toHaveBeenCalled();
+  it("shows a single location as text with no choice", () => {
+    render(createElement(ActingShopView, { shops: [shops[1]], selectedId: "b", onSelect: vi.fn() }));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("Viva · Pejë")).toBeTruthy();
   });
 
-  it("shows no select when there are no shops or loading failed", () => {
+  it("says so when nothing is assigned", () => {
     render(createElement(ActingShopView, { shops: [], selectedId: null, onSelect: vi.fn() }));
-    expect(screen.queryByRole("combobox")).toBeNull();
-    cleanup();
-    render(createElement(ActingShopView, { shops: [], selectedId: null, onSelect: vi.fn(), failed: true }));
-    expect(screen.queryByRole("combobox")).toBeNull();
-    expect(screen.getByText("Dyqanet nuk u ngarkuan.")).toBeTruthy();
+    expect(screen.getByText("Nuk ke lokacione të caktuara.")).toBeTruthy();
   });
 });

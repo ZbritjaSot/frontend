@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const pending = vi.hoisted(() => vi.fn());
+const me = vi.hoisted(() => ({ current: { id: "u-admin", roles: ["admin"] } as { id: string; roles: string[] } }));
+
+vi.mock("@/hooks/useAuth", () => ({ useMe: () => ({ data: me.current }) }));
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) =>

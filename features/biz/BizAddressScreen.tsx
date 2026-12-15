@@ -2,7 +2,7 @@
 
 import { ArrowBackIcon } from "@/components/ui/icons";
 import Link from "next/link";
-import { Spinner } from "@/components/ui/Spinner";
+import { AddressSkeleton } from "@/features/biz/dashboardSkeletons";
 import { LocationForm } from "@/features/biz/LocationForm";
 import { useBizBusiness } from "@/hooks/useBizProfile";
 import { validationMessage } from "@/lib/api";
@@ -12,7 +12,7 @@ export function BizAddressScreen() {
   const businessQuery = useBizBusiness();
 
   if (businessQuery.isLoading) {
-    return <Spinner label="Duke ngarkuar adresën" />;
+    return <AddressSkeleton />;
   }
 
   const heading = (

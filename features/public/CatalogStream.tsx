@@ -7,11 +7,9 @@ import {
   fetchPublicOffers,
 } from "@/features/offers/api";
 import { BackToTop } from "@/features/public/BackToTop";
-import {
-  CampaignGrid,
-  CampaignPoster,
-} from "@/features/public/CampaignPoster";
+import { CampaignGrid } from "@/features/public/CampaignPoster";
 import { ProductGrid } from "@/features/public/ProductPoster";
+import { FlyerLoadMoreSkeleton, ProductLoadMoreSkeleton } from "@/features/public/skeletons";
 import type { CatalogSort, Katalog } from "@/lib/browse";
 import { normalizePage, uniqueById } from "@/lib/pages";
 import { useInfiniteSentinel } from "@/lib/useInfiniteSentinel";
@@ -128,20 +126,13 @@ export function CatalogStream({
   return (
     <div className="mt-6">
       {flyers && flyerItems.length > 0 ? (
-        <div className="grid gap-4">
-          <CampaignPoster folder={flyerItems[0]} layout="feature" eager />
-          <CampaignGrid folders={flyerItems.slice(1)} />
-        </div>
+        <CampaignGrid folders={flyerItems} eagerCount={5} />
       ) : null}
       {!flyers && items.length > 0 ? (
         <ProductGrid offers={items} priorityFirst />
       ) : null}
       <div ref={sentinel} className="h-8" />
-      {loading ? (
-        <p className="m-0 text-center text-sm font-semibold text-muted">
-          Duke ngarkuar…
-        </p>
-      ) : null}
+      {loading ? flyers ? <FlyerLoadMoreSkeleton /> : <ProductLoadMoreSkeleton /> : null}
       {failed ? (
         <p className="m-0 text-center">
           <button

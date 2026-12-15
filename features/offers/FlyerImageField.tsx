@@ -70,7 +70,7 @@ export function FlyerImageField({
         Imazhi i fletushkës
       </p>
       <p className="m-0 mt-1 text-sm text-muted">
-        Opsionale. Foto e gjerë, 5:2. Rekomandohet 2700 × 1080 px. JPEG, PNG ose WebP, deri në 8 MB.
+        Opsionale. Faqe vertikale, A4. Rekomandohet 1414 × 2000 px. JPEG, PNG ose WebP, deri në 8 MB.
         Pa të, karta përdor foton e një produkti.
       </p>
       <div className="mt-3 flex items-center gap-3">
@@ -80,7 +80,7 @@ export function FlyerImageField({
             disabled={disabled || reading}
             aria-label={replaceLabel}
             title={replaceLabel}
-            className={`relative grid size-16 cursor-pointer place-items-center overflow-hidden rounded-2xl text-muted disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:size-[4.75rem] ${fileDropZoneClass(drop.active)}`}
+            className={`relative grid aspect-[1000/1414] w-20 cursor-pointer place-items-center overflow-hidden rounded-lg text-muted disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-24 ${fileDropZoneClass(drop.active)}`}
             onClick={() => {
               inputRef.current?.click();
             }}
@@ -88,7 +88,7 @@ export function FlyerImageField({
             {previewUrl ? (
               // Native img: the preview is a local blob or an already-hosted flyer file.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={previewUrl} alt="" className="absolute inset-0 size-full object-cover" />
+              <img src={previewUrl} alt="" className="absolute inset-0 size-full object-contain" />
             ) : (
               <AddPhotoAlternateOutlinedIcon fontSize="small" />
             )}

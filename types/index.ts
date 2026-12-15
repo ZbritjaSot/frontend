@@ -59,7 +59,6 @@ export type Business = {
   id: string;
   parent_id?: string | null;
   parent?: { id: string; name: string } | null;
-  manager?: { name: string; email: string } | null;
   name: string;
   street?: string | null;
   neighborhood?: string | null;
@@ -238,7 +237,7 @@ export type PublicFolder = {
     thumb_url: string;
     detail_url: string;
   } | null;
-  /** Dedicated landscape image. Falls back to `cover` when empty. */
+  /** Dedicated portrait flyer page. Falls back to `cover` when empty. */
   image?: {
     thumb_url: string;
     detail_url: string;
@@ -280,10 +279,14 @@ export type OfferBundle = {
   rejection_reason: string | null;
   /** Set when the business hid it. Hidden items are off the public site; only an admin can restore or delete them. */
   hidden_at?: string | null;
+  /** Staff only: the account that created it, so an employee cannot approve their own. */
+  created_by?: string | null;
+  /** Staff only: name of the creator, when a staff member made it. */
+  creator?: { id: string; name: string } | null;
   /** Admin only: who hid it. */
   hidden_by?: { id: string; name: string; email: string } | null;
   cover_gallery_image_id?: string | null;
-  /** Dedicated landscape image. Falls back to a product photo when empty. */
+  /** Dedicated portrait flyer page. Falls back to a product photo when empty. */
   image?: {
     thumb_url: string;
     detail_url: string;
@@ -292,8 +295,6 @@ export type OfferBundle = {
   items?: OfferItem[];
   business?: BusinessSummary;
   branches?: Array<{ id: string; name: string; city?: string | null }>;
-  /** Admin pending list: company has an assigned manager. */
-  awaits_manager?: boolean;
   created_at?: string;
   updated_at?: string;
 };
@@ -334,19 +335,13 @@ export type CompanyShop = {
   is_open_24_7?: boolean;
 };
 
-export type ManagerPendingOffer = {
-  id: string;
-  title: string;
-  is_standalone?: boolean;
-  business_name?: string | null;
-};
-
-export type ManagerAccount = {
+export type AdminAccount = {
   id: string;
   name: string;
   email: string;
-  shops: Array<{ id: string; name: string; city?: string | null }>;
-  pending_offers?: ManagerPendingOffer[];
+  is_super_admin: boolean;
+  must_change_password: boolean;
+  created_at: string | null;
 };
 
 export type User = {
@@ -355,6 +350,7 @@ export type User = {
   email: string;
   must_change_password?: boolean;
   roles?: string[];
+  permissions?: string[];
 };
 
 export type Paginated<T> = {

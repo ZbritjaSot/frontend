@@ -1,12 +1,12 @@
 "use client";
 
+import { AdminTableSkeleton } from "@/features/admin/adminSkeletons";
 import { AddOutlinedIcon, DeleteOutlinedIcon, DragIndicatorIcon, EditOutlinedIcon, LockOpenOutlinedIcon, LockOutlinedIcon } from "@/components/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import { TableSearch } from "@/components/ui/TableSearch";
 import { useStepReorder } from "@/features/admin/DragList";
 import {
@@ -170,7 +170,7 @@ export function AdminCategories() {
       <div>
         {header}
         {liveRegion}
-        <Spinner label="Duke ngarkuar kategoritë" />
+        <AdminTableSkeleton label="Duke ngarkuar kategoritë" columns={2} />
       </div>
     );
   }

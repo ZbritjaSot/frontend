@@ -11,7 +11,22 @@ import { PasswordField } from "@/features/auth/PasswordField";
 import { button, fieldError } from "@/lib/ui";
 import { resetPasswordSchema } from "@/schemas/passwordReset";
 
-export function ResetPasswordScreen() {
+type ResetArea = "biz" | "admin";
+
+const copy: Record<ResetArea, { kicker: string; stale: string; incomplete: string }> = {
+  biz: {
+    kicker: "Biznes",
+    stale: "Ky email nuk vlen më. Kërko një të ri.",
+    incomplete: "Ky email nuk është i plotë. Kërko një të ri nga hyrja.",
+  },
+  admin: {
+    kicker: "Administrator",
+    stale: "Ky link nuk vlen më. Kërkoji super administratorit një ftesë të re.",
+    incomplete: "Ky link nuk është i plotë. Kërkoji super administratorit një ftesë të re.",
+  },
+};
+
+export function ResetPasswordScreen({ area = "biz" }: { area?: ResetArea }) {
   const params = useSearchParams();
   const email = params.get("email") ?? "";
   const token = params.get("token") ?? "";
@@ -58,7 +73,7 @@ export function ResetPasswordScreen() {
       setSaved(true);
     } catch {
       setInvalid("both");
-      setError("Ky email nuk vlen më. Kërko një të ri.");
+      setError(copy[area].stale);
     } finally {
       setPending(false);
     }
@@ -77,7 +92,7 @@ export function ResetPasswordScreen() {
         </Link>
 
         <p className="m-0 text-kicker text-accent-fg uppercase">
-          Biznes
+          {copy[area].kicker}
         </p>
         <h1 className="m-0 mt-3 mb-8 text-xl font-semibold">Fjalëkalim i ri</h1>
 
@@ -87,7 +102,7 @@ export function ResetPasswordScreen() {
           </p>
         ) : !linkReady ? (
           <p className="m-0 text-sm leading-relaxed text-muted">
-            Ky email nuk është i plotë. Kërko një të ri nga hyrja.
+            {copy[area].incomplete}
           </p>
         ) : (
           <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
@@ -128,12 +143,14 @@ export function ResetPasswordScreen() {
           </form>
         )}
 
-        <Link
-          href={saved ? "/login" : "/biz/forgot-password"}
-          className="mt-8 inline-flex text-sm font-semibold text-muted hover:text-accent-fg"
-        >
-          {saved ? "Hyr" : "Kërko email të ri"}
-        </Link>
+        {saved || area === "biz" ? (
+          <Link
+            href={saved ? "/login" : "/biz/forgot-password"}
+            className="mt-8 inline-flex text-sm font-semibold text-muted hover:text-accent-fg"
+          >
+            {saved ? "Hyr" : "Kërko email të ri"}
+          </Link>
+        ) : null}
       </div>
     </main>
   );

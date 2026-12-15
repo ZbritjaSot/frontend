@@ -8,6 +8,7 @@ import { whatsappHref } from "@/features/business/links";
 import { fetchOpenAllHoursShops, OPEN_ALL_HOURS_PAGE_SIZE } from "@/features/offers/api";
 import { OpenAllHoursBadge } from "@/features/public/OpenAllHoursBadge";
 import { panel } from "@/features/public/tone";
+import { ShopCardsLoadMoreSkeleton } from "@/features/public/skeletons";
 import { ShopLogo } from "@/features/public/visuals";
 import { mapsUrl } from "@/lib/maps";
 import { normalizePage, uniqueById } from "@/lib/pages";
@@ -68,9 +69,7 @@ export function OpenAllHoursDirectory({
         ))}
       </ul>
       <div ref={sentinel} className="h-8" />
-      {query.isFetchingNextPage ? (
-        <p className="m-0 text-center text-sm font-semibold text-muted">Duke ngarkuar…</p>
-      ) : null}
+      {query.isFetchingNextPage ? <ShopCardsLoadMoreSkeleton /> : null}
       {failed ? (
         <p className="m-0 text-center">
           <button

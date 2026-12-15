@@ -4,6 +4,7 @@ import {
   isUnauthenticated,
   requireAdminUser,
   requireBusinessUser,
+  requireStaffUser,
 } from "@/hooks/useAuth";
 import type { User } from "@/types";
 
@@ -24,11 +25,23 @@ describe("auth helpers", () => {
     expect(isUnauthenticated(new Error("x"))).toBe(false);
   });
 
-  it("accepts business and manager for the biz gate", () => {
+  it("accepts business for the biz gate", () => {
     expect(requireBusinessUser(user(["business"]))).toBe(true);
-    expect(requireBusinessUser(user(["manager"]))).toBe(true);
     expect(requireBusinessUser(user(["admin"]))).toBe(false);
     expect(requireBusinessUser(undefined)).toBe(false);
+  });
+
+  it("lets an employee into the admin area gate but neither the admin-only nor the biz one", () => {
+    expect(requireStaffUser(user(["employee"]))).toBe(true);
+    expect(requireStaffUser(user(["admin"]))).toBe(true);
+    expect(requireStaffUser(user(["business"]))).toBe(false);
+    expect(requireAdminUser(user(["employee"]))).toBe(false);
+    expect(requireBusinessUser(user(["employee"]))).toBe(false);
+  });
+
+  it("lets a manager into the biz gate but never the admin one", () => {
+    expect(requireBusinessUser(user(["manager"]))).toBe(true);
+    expect(requireAdminUser(user(["manager"]))).toBe(false);
   });
 
   it("accepts only admin for the admin gate", () => {

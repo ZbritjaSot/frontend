@@ -1,19 +1,19 @@
 "use client";
 
+import { AdminProfileSkeleton } from "@/features/admin/adminSkeletons";
 import { ArrowBackIcon, EditOutlinedIcon } from "@/components/ui/icons";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
+import { useHasPermission } from "@/hooks/useAuth";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DateTimeField } from "@/components/ui/DateTimeField";
-import { Spinner } from "@/components/ui/Spinner";
 import { BranchPanel } from "@/features/branches/BranchPanel";
 import { BusinessLinksForm } from "@/features/business/BusinessLinksForm";
 import { OpeningHoursForm } from "@/features/business/OpeningHoursForm";
 import { AdminBusinessCatalog } from "@/features/admin/AdminBusinessCatalog";
 import { MailResends } from "@/features/admin/MailResends";
-import { ManagerNote } from "@/features/biz/ManagerNote";
 import { AdminGallery } from "@/features/gallery/AdminGallery";
 import { deleteAdminLogo, uploadAdminLogo } from "@/features/gallery/api";
 import { LogoField } from "@/features/gallery/LogoField";
@@ -124,6 +124,7 @@ function AddressLink({ business }: { business: Business }) {
 }
 
 export function AdminBusinessProfile({ id }: { id: string }) {
+  const canSetOwnerPassword = useHasPermission("owners.set-password");
   const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("section");
@@ -235,11 +236,6 @@ export function AdminBusinessProfile({ id }: { id: string }) {
           </Link>
         ) : null}
       </div>
-      {business ? (
-        <div className="col-start-2">
-          <ManagerNote business={business} />
-        </div>
-      ) : null}
     </div>
   );
 
@@ -247,7 +243,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
     return (
       <div>
         {heading}
-        <Spinner label="Duke ngarkuar profilin" />
+        <AdminProfileSkeleton />
       </div>
     );
   }
@@ -714,6 +710,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               </button>
             </div>
           </form>
+          {canSetOwnerPassword ? (
           <form className="mt-6 grid max-w-xl gap-4 border-t border-line pt-6" onSubmit={onPassword} noValidate>
             <p className={`m-0 ${micro}`}>Fjalëkalimi</p>
             <p className="m-0 text-sm leading-relaxed text-muted">
@@ -762,6 +759,7 @@ export function AdminBusinessProfile({ id }: { id: string }) {
               </button>
             </div>
           </form>
+          ) : null}
           <div className="border-t border-line pt-6">
             <MailResends
               businessId={business.id}

@@ -4,7 +4,7 @@ import { ArrowBackIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { Spinner } from "@/components/ui/Spinner";
+import { OfferFormSkeleton } from "@/features/biz/dashboardSkeletons";
 import type { BundleCatalog } from "@/features/offers/bizApi";
 import { OfferForm } from "@/features/offers/OfferForm";
 import { canEditOffer, isHiddenOffer, OFFER_STATUS_LABEL } from "@/features/offers/status";
@@ -63,7 +63,7 @@ export function EditOfferScreen({ id, catalog = "flyers" }: EditOfferScreenProps
   }, [bundle, catalog, id, router]);
 
   if (isLoading) {
-    return <Spinner label="Duke ngarkuar" />;
+    return <OfferFormSkeleton />;
   }
 
   if (isError || !bundle) {

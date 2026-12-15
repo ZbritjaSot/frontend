@@ -53,6 +53,7 @@ export const WarningAmberOutlinedIcon = make("warning");
 export const StorefrontOutlinedIcon = make("shops");
 export const PaymentsIcon = make("payments");
 export const OpenInNewOutlinedIcon = make("external");
+export const DownloadOutlinedIcon = make("download");
 export const MenuBookOutlinedIcon = make("book");
 export const MenuIcon = make("menu");
 export const LogoutIcon = make("logout");

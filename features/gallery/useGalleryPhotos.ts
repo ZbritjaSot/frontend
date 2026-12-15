@@ -1,30 +1,20 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { fetchManagerGallery } from "@/features/biz/managerApi";
 import {
   fetchAdminGallery,
   fetchAdminPlatformGallery,
-  fetchBizGallery,
   fetchBizPlatformGallery,
 } from "@/features/gallery/api";
 import type { OfferImage, Paginated } from "@/types";
 
-export const bizGalleryQueryKey = ["biz", "gallery"] as const;
-
-export type GalleryAudience = "biz" | "admin" | "manager";
+export type GalleryAudience = "biz" | "admin";
 export type GallerySource = "mine" | "platform";
 
 export const GALLERY_PAGE_SIZE = 24;
 
-export function mineGalleryKey(gallery: GalleryAudience, businessId?: string, q = "") {
-  if (gallery === "manager" && businessId) {
-    return ["biz", "review", "gallery", businessId, q] as const;
-  }
-  if (gallery === "admin" && businessId) {
-    return ["admin", "gallery", businessId, q] as const;
-  }
-  return [...bizGalleryQueryKey, q] as const;
+export function mineGalleryKey(businessId?: string, q = "") {
+  return ["admin", "gallery", businessId, q] as const;
 }
 
 export function platformGalleryKey(gallery: GalleryAudience, q = "") {
@@ -41,7 +31,7 @@ function nextPage(last: Paginated<OfferImage>): number | undefined {
   return meta.current_page + 1;
 }
 
-/** Paged photos from the shop's own gallery or the shared ZbritjaSot gallery. */
+/** Paged photos from the ZbritjaSot gallery, or (admin only) from a shop's own photos. */
 export function useGalleryPhotos({
   source,
   gallery,
@@ -57,7 +47,7 @@ export function useGalleryPhotos({
 }) {
   return useInfiniteQuery({
     queryKey:
-      source === "mine" ? mineGalleryKey(gallery, businessId, q) : platformGalleryKey(gallery, q),
+      source === "mine" ? mineGalleryKey(businessId, q) : platformGalleryKey(gallery, q),
     queryFn: ({ pageParam }): Promise<Paginated<OfferImage>> => {
       const params = { q, page: pageParam, per_page: GALLERY_PAGE_SIZE };
       if (source === "platform") {
@@ -65,16 +55,11 @@ export function useGalleryPhotos({
           ? fetchAdminPlatformGallery(params)
           : fetchBizPlatformGallery(params);
       }
-      if (gallery === "manager" && businessId) {
-        return fetchManagerGallery(businessId, params);
-      }
-      if (gallery === "admin" && businessId) {
-        return fetchAdminGallery(businessId, params);
-      }
-      return fetchBizGallery(params);
+      return fetchAdminGallery(businessId!, params);
     },
     initialPageParam: 1,
     getNextPageParam: nextPage,
-    enabled,
+    // "mine" exists only on the admin picker, which always knows the shop.
+    enabled: enabled && (source === "platform" || (gallery === "admin" && !!businessId)),
   });
 }

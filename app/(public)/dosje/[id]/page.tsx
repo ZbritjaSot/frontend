@@ -10,8 +10,7 @@ import { BranchPlaces, PlaceBranchRow } from "@/features/public/BranchPlaces";
 import { Breadcrumbs, flyerCrumbs } from "@/features/public/Breadcrumbs";
 import { Band, EmptyNote, Frame, SectionHeading } from "@/features/public/Frame";
 import { ProductList } from "@/features/public/ProductPoster";
-import { FlyerRail } from "@/features/public/price";
-import { ProductVisual } from "@/features/public/visuals";
+import { FlyerPage } from "@/features/public/FlyerPage";
 import { fetchPublicFolder, isNotFound } from "@/features/offers/api";
 import { formatDateShortSq } from "@/lib/format";
 import { publicPageMetadata } from "@/lib/metadata";
@@ -75,7 +74,6 @@ export default async function FolderPage({ params }: FolderPageProps) {
     : (folder.cover?.name ?? lead?.name ?? folder.title);
   const coverUrl = photo.thumbUrl ?? lead?.image?.thumb_url;
 
-  const hasFlyerImage = Boolean(folder.image?.thumb_url);
   const backdrop = photo.thumbUrl ?? lead?.image?.thumb_url;
 
   return (
@@ -115,27 +113,15 @@ export default async function FolderPage({ params }: FolderPageProps) {
               thumbnailName={coverName}
             />
           </div>
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-14">
-            <div className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute -inset-3 -z-10 rounded-[2rem] bg-lime/15 blur-2xl"
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[26rem_minmax(0,1fr)] lg:gap-14">
+            <div className="mx-auto w-full max-w-[22rem] lg:max-w-[26rem]">
+              <FlyerPage
+                folder={folder}
+                items={folder.items}
+                detail
+                eager
+                sizes="(max-width: 1024px) 352px, 416px"
               />
-              <span
-                className={`relative block aspect-[16/10] overflow-hidden rounded-hero shadow-2xl ring-1 ring-ivory/15 ${
-                  hasFlyerImage ? "bg-forest" : "bg-white"
-                }`}
-              >
-                <ProductVisual
-                  fill
-                  eager
-                  fit={hasFlyerImage ? "cover" : "contain"}
-                  name={photo.name}
-                  imageUrl={photo.detailUrl ?? coverUrl}
-                  sizes="(max-width: 1024px) 100vw, 720px"
-                />
-                <FlyerRail folder={folder} size="md" />
-              </span>
             </div>
             <div className="min-w-0">
               <h1 className="m-0 max-w-3xl text-title-1 break-words line-clamp-3">

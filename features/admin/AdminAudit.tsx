@@ -1,10 +1,10 @@
 "use client";
 
+import { AdminRowsSkeleton } from "@/features/admin/adminSkeletons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DateTimeField } from "@/components/ui/DateTimeField";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
 import {
   fetchAuditLogs,
   type AuditAction,
@@ -28,12 +28,18 @@ const actionCopy: Record<AuditAction, string> = {
   branch_made_main: "Bëri degën kryesore",
   offer_approved: "Aprovoi fletushkën",
   offer_taken_down: "Hoqi fletushkën",
+  offer_rejected: "Ktheu fletushkën për ndryshim",
+  offer_created_by_staff: "Krijoi fletushkë për një biznes",
   exclusive_on: "Bëri dyqanin ekskluziv",
   exclusive_off: "Hoqi ekskluzivitetin",
   priority_on: "I dha prioritet biznesit",
   priority_off: "Hoqi prioritetin",
   open_all_hours_on: "E bëri dyqanin 24/7",
   open_all_hours_off: "Hoqi statusin 24/7",
+  admin_created: "Krijoi administratorin",
+  admin_removed: "Fshi administratorin",
+  employee_created: "Krijoi anëtarin e stafit",
+  employee_removed: "Fshi anëtarin e stafit",
   manager_assigned: "Caktoi menaxherin",
   manager_removed: "Hoqi menaxherin",
   newsletter_sent: "Dërgoi buletinin",
@@ -195,7 +201,7 @@ export function AdminAudit() {
         </div>
       </div>
       {logs.isLoading ? (
-        <Spinner label="Duke ngarkuar historikun" />
+        <AdminRowsSkeleton label="Duke ngarkuar historikun" rows={12} />
       ) : logs.isError ? (
         <div>
           <p className={panelLead}>

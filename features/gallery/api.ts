@@ -43,15 +43,6 @@ function imageBody(
   return body;
 }
 
-export async function fetchBizGallery(
-  params?: GalleryQuery,
-): Promise<Paginated<OfferImage>> {
-  return apiFetch<Paginated<OfferImage>>(
-    `/biz/gallery${galleryQueryString(params)}`,
-    { auth: true },
-  );
-}
-
 export async function fetchBizPlatformGallery(
   params?: GalleryQuery,
 ): Promise<Paginated<OfferImage>> {
@@ -172,6 +163,23 @@ export async function deleteAdminPlatformGallery(imageId: string): Promise<void>
     method: "DELETE",
     auth: true,
   });
+}
+
+export async function fetchAdminTrashedPlatformGallery(
+  params?: GalleryQuery,
+): Promise<Paginated<OfferImage>> {
+  return apiFetch<Paginated<OfferImage>>(
+    `/admin/platform-gallery/trash${galleryQueryString(params)}`,
+    { auth: true },
+  );
+}
+
+export async function restoreAdminPlatformGallery(imageId: string): Promise<OfferImage> {
+  const payload = await apiFetch<ImagePayload>(
+    `/admin/platform-gallery/${imageId}/restore`,
+    { method: "POST", auth: true },
+  );
+  return payload.data;
 }
 
 export async function uploadAdminLogo(
