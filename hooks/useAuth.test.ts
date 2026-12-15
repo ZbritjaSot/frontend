@@ -30,6 +30,11 @@ describe("auth helpers", () => {
     expect(requireBusinessUser(undefined)).toBe(false);
   });
 
+  it("lets a manager into the biz gate but never the admin one", () => {
+    expect(requireBusinessUser(user(["manager"]))).toBe(true);
+    expect(requireAdminUser(user(["manager"]))).toBe(false);
+  });
+
   it("accepts only admin for the admin gate", () => {
     expect(requireAdminUser(user(["admin"]))).toBe(true);
     expect(requireAdminUser(user(["business"]))).toBe(false);
