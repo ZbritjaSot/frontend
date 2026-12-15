@@ -5,7 +5,11 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { SelectField } from "@/components/ui/SelectField";
-import { useGalleryPhotos, type GallerySource } from "@/features/gallery/useGalleryPhotos";
+import {
+  useGalleryPhotos,
+  type GalleryAudience,
+  type GallerySource,
+} from "@/features/gallery/useGalleryPhotos";
 import { validationMessage } from "@/lib/api";
 import { button, fieldError, fieldLabel, input } from "@/lib/ui";
 import type { OfferImage } from "@/types";
@@ -25,7 +29,7 @@ export type GalleryMultiPick = {
 };
 
 /**
- * Admin only: pick many gallery photos at once. Each picked photo becomes one product row
+ * Pick many gallery photos at once. Each picked photo becomes one product row
  * in the offer form, titled from the photo. Selection survives searches (and, for
  * the admin, switching to the shop's own photos), and keeps the order of picking.
  */
@@ -33,6 +37,7 @@ export function GalleryMultiPicker({
   open,
   onClose,
   onConfirm,
+  gallery = "biz",
   businessId,
   takenIds,
   categoryOptions,
@@ -40,6 +45,7 @@ export function GalleryMultiPicker({
   open: boolean;
   onClose: () => void;
   onConfirm: (pick: GalleryMultiPick) => void;
+  gallery?: GalleryAudience;
   businessId?: string;
   /** Photos already on a product row; shown as added and not selectable. */
   takenIds: ReadonlySet<string>;
@@ -51,7 +57,7 @@ export function GalleryMultiPicker({
   const [picked, setPicked] = useState<OfferImage[]>([]);
   const [categoryId, setCategoryId] = useState("");
 
-  const photos = useGalleryPhotos({ source, businessId, q, enabled: open });
+  const photos = useGalleryPhotos({ source, gallery, businessId, q, enabled: open });
   const images = photos.data?.pages.flatMap((page) => page.data) ?? [];
   const full = picked.length >= MAX_BULK_PICKS;
 
@@ -126,6 +132,7 @@ export function GalleryMultiPicker({
         </div>
       }
     >
+      {gallery === "admin" ? (
       <div className="mb-4 flex gap-1 border-b border-line" role="tablist">
         {sources.map((item) => {
           const active = source === item.id;
@@ -149,6 +156,7 @@ export function GalleryMultiPicker({
           );
         })}
       </div>
+      ) : null}
 
       <div className="grid gap-3">
         <form className="relative block" onSubmit={applySearch}>

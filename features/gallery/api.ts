@@ -43,6 +43,15 @@ function imageBody(
   return body;
 }
 
+export async function fetchBizPlatformGallery(
+  params?: GalleryQuery,
+): Promise<Paginated<OfferImage>> {
+  return apiFetch<Paginated<OfferImage>>(
+    `/biz/platform-gallery${galleryQueryString(params)}`,
+    { auth: true },
+  );
+}
+
 export async function uploadBizGallery(
   file: File,
   title?: string | null,

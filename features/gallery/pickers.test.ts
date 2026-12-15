@@ -13,9 +13,10 @@ const platform = vi.fn(async () => ({ data: [photo] }));
 const upload = vi.fn(async () => ({ ...photo, id: "u1" }));
 
 vi.mock("@/features/gallery/api", () => ({
+  fetchBizPlatformGallery: platform,
   uploadBizGallery: upload,
   fetchAdminGallery: vi.fn(async () => ({ data: [] })),
-  fetchAdminPlatformGallery: platform,
+  fetchAdminPlatformGallery: vi.fn(async () => ({ data: [] })),
   uploadAdminGallery: vi.fn(),
 }));
 
@@ -38,12 +39,14 @@ function itemPhoto(gallery: "biz" | "admin", onPick = vi.fn()) {
 }
 
 describe("photo sources", () => {
-  it("offers a business only a direct upload, with no gallery to browse", () => {
-    itemPhoto("biz");
-    expect(screen.getByRole("button", { name: /Ngarko foto/ })).toBeTruthy();
+  it.each(["biz"] as const)("offers %s only an upload and the ZbritjaSot gallery", async (gallery) => {
+    const onPick = itemPhoto(gallery);
+    expect(screen.getByRole("button", { name: "Shto imazh" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Galeria ime" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Galeria ZbritjaSot" })).toBeNull();
-    expect(platform).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Galeria ZbritjaSot" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Qumësht/ }));
+    expect(onPick).toHaveBeenCalledWith(photo);
   });
 
   it("picks an uploaded photo and closes, without listing the shop's photos", async () => {
@@ -55,26 +58,22 @@ describe("photo sources", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "Shto imazh" })).toBeNull());
   });
 
-  it("keeps both galleries for the admin", async () => {
-    const onPick = itemPhoto("admin");
+  it("keeps the shop's photos for the admin", () => {
+    itemPhoto("admin");
     expect(screen.getByRole("button", { name: "Galeria ime" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Galeria ZbritjaSot" }));
-    fireEvent.click(await screen.findByRole("button", { name: /Qumësht/ }));
-    expect(onPick).toHaveBeenCalledWith(photo);
   });
 
-  it("picks several photos from the ZbritjaSot gallery", async () => {
+  it("picks several photos from the ZbritjaSot gallery only", async () => {
     show(
       createElement(GalleryMultiPicker, {
         open: true,
         onClose: vi.fn(),
         onConfirm: vi.fn(),
-        businessId: "b1",
         takenIds: new Set<string>(),
         categoryOptions: [],
       }),
     );
     expect(await screen.findByRole("button", { name: "Qumësht" })).toBeTruthy();
-    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(screen.queryByRole("tab")).toBeNull();
   });
 });
