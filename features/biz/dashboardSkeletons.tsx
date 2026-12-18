@@ -28,9 +28,9 @@ export function OfferListSkeleton({ flyer = false, rows = 8 }: { flyer?: boolean
       </div>
       <div className="hidden items-center gap-6 border-b border-line bg-sunken/60 px-4 py-3 md:flex">
         <Bone className="h-3 w-24 bg-line" />
-        <Bone className="ml-auto h-3 w-14 bg-line" />
-        <Bone className="h-3 w-14 bg-line" />
-        <Bone className="h-3 w-14 bg-line" />
+        <Bone className="ml-auto h-3 w-[3.5rem] bg-line" />
+        <Bone className="h-3 w-[3.5rem] bg-line" />
+        <Bone className="h-3 w-[3.5rem] bg-line" />
         <Bone className="h-3 w-20 bg-line" />
       </div>
       <ul className="m-0 list-none p-0">
@@ -82,9 +82,9 @@ export function OfferViewSkeleton() {
         <div className="hidden items-center gap-6 border-b border-line bg-sunken/60 px-4 py-3 md:flex">
           <Bone className="h-3 w-24 bg-line" />
           <Bone className="ml-auto h-3 w-16 bg-line" />
-          <Bone className="h-3 w-14 bg-line" />
-          <Bone className="h-3 w-14 bg-line" />
-          <Bone className="h-3 w-14 bg-line" />
+          <Bone className="h-3 w-[3.5rem] bg-line" />
+          <Bone className="h-3 w-[3.5rem] bg-line" />
+          <Bone className="h-3 w-[3.5rem] bg-line" />
         </div>
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="flex items-center gap-4 border-b border-line px-4 py-3 last:border-b-0">
@@ -95,7 +95,7 @@ export function OfferViewSkeleton() {
             </div>
             <Bone className="hidden h-6 w-16 md:block" />
             <Bone className="hidden h-5 w-16 md:block" />
-            <Bone className="hidden h-5 w-12 md:block" />
+            <Bone className="hidden h-5 w-[3rem] md:block" />
           </div>
         ))}
       </div>
@@ -129,7 +129,7 @@ export function OfferFormSkeleton() {
       <div className="grid gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <Bone className="h-6 w-28" />
-          <Bone className="h-4 w-12" />
+          <Bone className="h-4 w-[3rem]" />
         </div>
         {Array.from({ length: 3 }, (_, index) => (
           <div key={index} className="flex items-stretch gap-4 rounded-2xl border border-line p-4">
@@ -137,8 +137,8 @@ export function OfferFormSkeleton() {
             <div className="grid min-w-0 flex-1 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <FieldBone label="w-20" />
               <FieldBone label="w-16" />
-              <FieldBone label="w-14" />
-              <FieldBone label="w-14" />
+              <FieldBone label="w-[3.5rem]" />
+              <FieldBone label="w-[3.5rem]" />
             </div>
           </div>
         ))}
@@ -218,7 +218,7 @@ export function HoursSkeleton() {
           <Bone className="h-5 w-40" />
           <Bone className="h-3.5 w-2/3" />
         </div>
-        <Bone className="h-7 w-12 rounded-full" />
+        <Bone className="h-7 w-[3rem] rounded-full" />
       </div>
       <div className="overflow-hidden rounded-2xl border border-line">
         {Array.from({ length: 7 }, (_, index) => (
@@ -226,7 +226,7 @@ export function HoursSkeleton() {
             <Bone className="h-5 w-24" />
             <Bone className="h-10 w-28" />
             <Bone className="h-10 w-28" />
-            <Bone className="ml-auto h-6 w-12 rounded-full" />
+            <Bone className="ml-auto h-6 w-[3rem] rounded-full" />
           </div>
         ))}
       </div>
@@ -286,7 +286,7 @@ export function NotificationSettingsSkeleton({ rows = 5 }: { rows?: number }) {
             <Bone className="h-5 w-40" />
             <Bone className="h-3.5 w-2/3" />
           </div>
-          <Bone className="h-7 w-12 rounded-full" />
+          <Bone className="h-7 w-[3rem] rounded-full" />
         </div>
       ))}
     </Busy>
@@ -332,7 +332,7 @@ export function DashboardPageSkeleton({ label = "Duke ngarkuar lokacionet" }: { 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className="grid gap-2 px-1 py-1">
-            <Bone className="h-6 w-12" />
+            <Bone className="h-6 w-[3rem]" />
             <Bone className="h-4 w-24" />
             <Bone className="h-4 w-28" />
           </div>

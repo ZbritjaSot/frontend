@@ -109,7 +109,7 @@ function Bone({ className, label }: { className: string; label: string }) {
 function KpiPending({ label }: { label: string }) {
   return (
     <div className={KPI_SHELL} role="status" aria-busy="true" aria-label={`Duke ngarkuar: ${label}`}>
-      <span className="h-6 w-12 motion-safe:animate-pulse rounded-lg bg-sunken" />
+      <span className="h-6 w-[3rem] motion-safe:animate-pulse rounded-lg bg-sunken" />
       <span className="h-4 w-24 motion-safe:animate-pulse rounded-lg bg-sunken" />
       <span className="h-4 w-28 motion-safe:animate-pulse rounded-lg bg-sunken" />
     </div>

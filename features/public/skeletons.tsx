@@ -31,7 +31,8 @@ function ChipRowSkeleton({ className = "mt-4" }: { className?: string }) {
       {Array.from({ length: CHIP_COUNT }, (_, index) => (
         <div key={index} className="flex w-[4.75rem] shrink-0 flex-col items-center gap-2">
           <Bone className="size-12 rounded-full" />
-          <Bone className="h-2.5 w-12 rounded-full" />
+          {/* Not `w-12`: the phone tap floor in globals.css would stretch this bar to 44px. */}
+          <Bone className="h-2.5 w-[3rem] rounded-full" />
         </div>
       ))}
     </div>
